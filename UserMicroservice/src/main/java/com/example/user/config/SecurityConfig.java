@@ -27,6 +27,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/user/all").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/loan/check-eligibility").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/loan/calculate-emi").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/loan/apply").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/loan/history").authenticated()
                 .requestMatchers("/", "/register", "/login", "/dashboard", "/error", "/favicon.ico", "/static/**", "/css/**", "/js/**", "/images/**").permitAll()
                 .anyRequest().authenticated()
             )

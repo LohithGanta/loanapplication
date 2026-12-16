@@ -13,6 +13,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -23,6 +25,8 @@ import java.util.Map;
 @RequestMapping("/admin")
 @CrossOrigin(origins = "*")
 public class AdminController {
+
+    private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -37,19 +41,12 @@ public class AdminController {
     @PostMapping("/admin-login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest) {
         try {
-            System.out.println("Login attempt for: " + loginRequest.getEmail());
-            System.out.println("Password entered: " + loginRequest.getPassword());
-            
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
             );
-            
-            System.out.println("Authentication successful");
 
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             String token = jwtService.generateToken(userDetails);
-            
-            System.out.println("Token generated: " + token.substring(0, 20) + "...");
 
             // Update last login
             adminService.updateLastLogin(loginRequest.getEmail());
@@ -63,32 +60,18 @@ public class AdminController {
                     admin.getRole(),
                     "Login successful"
             );
-            
-            System.out.println("Sending response: " + response.getMessage());
 
             return ResponseEntity.ok(response);
         } catch (BadCredentialsException e) {
-            System.out.println("Bad credentials for: " + loginRequest.getEmail());
             Map<String, String> error = new HashMap<>();
             error.put("message", "Invalid email or password");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
         } catch (Exception e) {
-            System.out.println("Login error: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Unexpected error during admin login", e);
             Map<String, String> error = new HashMap<>();
-            error.put("message", "An error occurred: " + e.getMessage());
+            error.put("message", "An error occurred while logging in");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
-    }
-
-    @GetMapping("/hash-password")
-    public ResponseEntity<?> hashPassword(@RequestParam String password) {
-        org.springframework.security.crypto.password.PasswordEncoder encoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
-        String hashed = encoder.encode(password);
-        Map<String, String> response = new HashMap<>();
-        response.put("password", password);
-        response.put("hash", hashed);
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/users")

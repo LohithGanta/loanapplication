@@ -65,7 +65,7 @@
             <button type="submit">Register</button>
             <div id="message" class="msg"></div>
         </form>
-        <div class="login-link">Already have an account? <a href="http://localhost:8082/login">Login</a></div>
+        <div class="login-link">Already have an account? <a href="https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/login">Login</a></div>
     </div>
 
     <script>
@@ -80,7 +80,7 @@
                 password: document.getElementById('password').value
             };
             try {
-                const response = await fetch('http://localhost:8082/api/auth/register', {
+                const response = await fetch('https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/api/auth/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body)
@@ -89,7 +89,7 @@
                 if (response.ok) {
                     messageDiv.className = 'msg success';
                     messageDiv.textContent = 'Registration successful! Redirecting to login...';
-                    setTimeout(() => window.location.href = 'http://localhost:8082/login', 1500);
+                    setTimeout(() => window.location.href = 'https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/login', 1500);
                 } else {
                     messageDiv.className = 'msg error';
                     messageDiv.textContent = data.message || 'Registration failed';

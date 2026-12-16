@@ -29,7 +29,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
         return path.equals("/admin/admin-login") || 
-               path.equals("/admin/hash-password") ||
                path.equals("/login") || 
                path.equals("/") || 
                path.equals("/error") || 

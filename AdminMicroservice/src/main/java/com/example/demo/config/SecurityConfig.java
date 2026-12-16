@@ -26,7 +26,8 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/admin/admin-login").permitAll()
-                .requestMatchers("/admin/admin-login", "/admin/hash-password", "/login", "/admin-login", "/validate-token", "/", "/error", "/favicon.ico", "/dashboard", "/static/**", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/admin/admin-login", "/login", "/admin-login", "/validate-token", "/", "/error", "/favicon.ico", "/dashboard", "/static/**", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/api/admin/**", "/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

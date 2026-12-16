@@ -44,9 +44,69 @@
             background: rgba(255,255,255,0.3);
         }
         .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px;
+            flex: 1;
+            min-width: 0;
+            max-width: none;
+            margin: 0;
+            padding: 28px;
+        }
+        .dashboard-shell {
+            display: flex;
+            min-height: calc(100vh - 62px);
+        }
+        .sidebar-nav {
+            width: 250px;
+            flex: 0 0 250px;
+            padding: 24px 14px;
+            color: #e2e8f0;
+            background: #172554;
+        }
+        .sidebar-brand {
+            padding: 4px 12px 24px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .sidebar-label {
+            margin: 18px 12px 8px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .nav-btn {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 3px 0;
+            padding: 11px 12px;
+            border: 0;
+            border-radius: 7px;
+            color: #cbd5e1;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            color: #fff;
+            background: #334477;
+        }
+        .nav-count {
+            min-width: 24px;
+            padding: 2px 7px;
+            border-radius: 12px;
+            color: #e0e7ff;
+            background: rgba(255,255,255,0.12);
+            font-size: 12px;
+            text-align: center;
+        }
+        .dashboard-panel[hidden] {
+            display: none;
         }
         .welcome-card {
             background: white;
@@ -102,13 +162,95 @@
             border-bottom: 2px solid #667eea;
             padding-bottom: 10px;
         }
+        .loan-search {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .loan-search input {
+            width: min(420px, 100%);
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
         table { width: 100%; border-collapse: collapse; }
+        .table-scroll { overflow-x: auto; }
+        #loansTable { min-width: 1200px; }
         th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
         th { background: #f8f9fa; color: #555; font-weight: bold; }
         tr:hover { background: #f8f9fa; }
         .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
         .badge-active { background: #d4edda; color: #155724; }
         .badge-inactive { background: #f8d7da; color: #721c24; }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .remarks-input { min-width: 190px; padding: 7px; }
+        .decision-actions { display: flex; gap: 6px; }
+        .decision-btn { border: 0; border-radius: 4px; padding: 7px 10px; color: #fff; cursor: pointer; }
+        .approve-btn { background: #198754; }
+        .reject-btn { background: #dc3545; }
+        .audit-btn { background: #334477; }
+        .decision-btn:disabled { opacity: 0.6; cursor: wait; }
+        .audit-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .audit-modal[hidden] { display: none; }
+        .audit-dialog {
+            width: min(900px, 100%);
+            max-height: 85vh;
+            overflow: auto;
+            padding: 24px;
+            border-radius: 10px;
+            background: #fff;
+        }
+        .audit-dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .audit-close {
+            border: 0;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .overview-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .overview-link {
+            padding: 9px 13px;
+            border: 1px solid #d5daf0;
+            border-radius: 6px;
+            color: #334477;
+            background: #fff;
+            cursor: pointer;
+        }
+        .overview-link:hover { background: #eef0ff; }
+        @media (max-width: 760px) {
+            .dashboard-shell { display: block; }
+            .sidebar-nav {
+                display: flex;
+                width: 100%;
+                flex-wrap: wrap;
+                gap: 4px;
+                padding: 12px;
+            }
+            .sidebar-brand, .sidebar-label { display: none; }
+            .nav-btn { width: auto; margin: 0; }
+            .container { padding: 18px 12px; }
+        }
     </style>
 </head>
 <body>
@@ -120,76 +262,146 @@
         </div>
     </div>
 
-    <div class="container">
-        <div id="errorMessage" class="error" style="display: none;"></div>
-        
-        <div class="welcome-card">
-            <h2>Welcome, <span id="userName"></span>!</h2>
-            <p>Role: <strong id="userRole"></strong></p>
-            <p>Last Login: <span id="lastLogin"></span></p>
-        </div>
+    <div class="dashboard-shell">
+        <aside class="sidebar-nav" aria-label="Admin dashboard navigation">
+            <div class="sidebar-brand">LoanDesk - Admin</div>
+            <button type="button" class="nav-btn active" data-view="overview" aria-current="page">Overview</button>
+            <div class="sidebar-label">Underwriting</div>
+            <button type="button" class="nav-btn" data-view="all">All Applications <span class="nav-count" id="allCount">0</span></button>
+            <button type="button" class="nav-btn" data-view="pending">Pending Review <span class="nav-count" id="pendingCount">0</span></button>
+            <button type="button" class="nav-btn" data-view="approved">Approved <span class="nav-count" id="approvedCount">0</span></button>
+            <button type="button" class="nav-btn" data-view="rejected">Rejected <span class="nav-count" id="rejectedCount">0</span></button>
+            <div class="sidebar-label">Management</div>
+            <button type="button" class="nav-btn" data-view="users">Borrowers</button>
+        </aside>
 
-        <div class="stats-grid">
-            <div class="stat-card">
-                <h3 id="totalUsers">0</h3>
-                <p>Total Users</p>
-            </div>
-            <div class="stat-card">
-                <h3 id="activeUsers">0</h3>
-                <p>Active Users</p>
-            </div>
-            <div class="stat-card">
-                <h3 id="totalLoans">0</h3>
-                <p>Loan Applications</p>
-            </div>
-            <div class="stat-card">
-                <h3 id="approvedLoans">0</h3>
-                <p>Approved Loans</p>
-            </div>
-        </div>
+        <main class="container">
+            <div id="errorMessage" class="error" style="display: none;"></div>
 
-        <!-- Users Table -->
-        <div class="section-card">
-            <h2>Registered Users</h2>
-            <table id="usersTable">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Status</th>
-                        <th>Registered On</th>
-                    </tr>
-                </thead>
-                <tbody id="usersTableBody">
-                    <tr><td colspan="6" style="text-align:center;color:#999;">Loading users...</td></tr>
-                </tbody>
-            </table>
-        </div>
+            <section id="overviewPanel" class="dashboard-panel">
+                <div class="welcome-card">
+                    <h2>Welcome, <span id="userName"></span>!</h2>
+                    <p>Role: <strong id="userRole"></strong></p>
+                    <p>Last Login: <span id="lastLogin"></span></p>
+                </div>
 
-        <!-- Loan Applications Table -->
-        <div class="section-card">
-            <h2>Loan Applications</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Borrower</th>
-                        <th>Email</th>
-                        <th>Loan Amount</th>
-                        <th>EMI</th>
-                        <th>FOIR</th>
-                        <th>Health Score</th>
-                        <th>Status</th>
-                        <th>Applied On</th>
-                    </tr>
-                </thead>
-                <tbody id="loansTableBody">
-                    <tr><td colspan="9" style="text-align:center;color:#999;">Loading applications...</td></tr>
-                </tbody>
-            </table>
-        </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="totalUsers">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="activeUsers">0</h3>
+                        <p>Active Users</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalLoans">0</h3>
+                        <p>Loan Applications</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="approvedLoans">0</h3>
+                        <p>Admin Approved</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="pendingLoans">0</h3>
+                        <p>Pending Review</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="rejectedLoans">0</h3>
+                        <p>Admin Rejected</p>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h2>Underwriting Queue</h2>
+                    <p>System eligibility is an initial assessment. Applications become approved only after an admin decision.</p>
+                    <div class="overview-actions">
+                        <button type="button" class="overview-link" data-view="pending">Review pending applications</button>
+                        <button type="button" class="overview-link" data-view="approved">View approved applications</button>
+                        <button type="button" class="overview-link" data-view="rejected">View rejected applications</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="usersPanel" class="dashboard-panel" hidden>
+                <div class="section-card">
+                    <h2>Registered Borrowers</h2>
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Registered On</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr><td colspan="6" style="text-align:center;color:#999;">Loading users...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="loansPanel" class="dashboard-panel" hidden>
+                <div class="section-card">
+                    <h2 id="loansHeading">All Applications</h2>
+                    <div class="loan-search">
+                        <label for="loanSearch">Search applications</label>
+                        <input type="search" id="loanSearch" placeholder="Reference, borrower, email, or status">
+                    </div>
+                    <div class="table-scroll">
+                        <table id="loansTable">
+                            <thead>
+                                <tr>
+                                    <th>Application Reference</th>
+                                    <th>Borrower</th>
+                                    <th>Email</th>
+                                    <th>Loan Amount</th>
+                                    <th>EMI</th>
+                                    <th>FOIR</th>
+                                    <th>Health Score</th>
+                                    <th>System Eligibility</th>
+                                    <th>Admin Decision</th>
+                                    <th>Applied On</th>
+                                    <th>Underwriting Remarks</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loansTableBody">
+                                <tr><td colspan="12" style="text-align:center;color:#999;">Loading applications...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="auditModal" class="audit-modal" hidden>
+        <section class="audit-dialog" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
+            <div class="audit-dialog-header">
+                <h2 id="auditTitle">Underwriting decision history</h2>
+                <button type="button" id="closeAuditModal" class="audit-close">Close</button>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Reviewed At</th>
+                            <th>Reviewer</th>
+                            <th>Previous Status</th>
+                            <th>Decision</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody">
+                        <tr><td colspan="5">Loading decision history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
     <script>
@@ -197,6 +409,8 @@
         const token = localStorage.getItem('token');
         const email = localStorage.getItem('email');
         const role = localStorage.getItem('role');
+        let loanApplications = [];
+        let activeView = 'overview';
 
         if (!token) {
             window.location.href = '/admin/admin-login';
@@ -209,7 +423,7 @@
         // Fetch user profile
         async function loadProfile() {
             try {
-                const response = await fetch('http://localhost:8081/admin/profile', {
+                const response = await fetch('/admin/profile', {
                     headers: { 'Authorization': 'Bearer ' + token }
                 });
                 if (response.ok) {
@@ -218,7 +432,7 @@
                     document.getElementById('lastLogin').textContent = data.lastLogin ? new Date(data.lastLogin).toLocaleString() : 'First login';
                 } else if (response.status === 401) {
                     localStorage.clear();
-                    window.location.href = 'http://localhost:8081/admin/admin-login';
+                    window.location.href = '/admin/admin-login';
                 }
             } catch (error) {
                 showError('Error loading profile: ' + error.message);
@@ -227,7 +441,7 @@
 
         async function loadUsers() {
             try {
-                const response = await fetch('http://localhost:8081/admin/users', {
+                const response = await fetch('/admin/users', {
                     headers: { 'Authorization': 'Bearer ' + token }
                 });
                 if (response.ok) {
@@ -268,37 +482,250 @@
         // Load profile on page load
         loadProfile();
         loadUsers();
-        loadLoans();
+
+        function getAdminStatus(loan) {
+            return loan.adminStatus || 'PENDING_REVIEW';
+        }
+
+        function getApplicationReference(loan) {
+            return loan.applicationReference || `LN-LEGACY-${loan.id}`;
+        }
+
+        function displayEligibility(status) {
+            return {
+                APPROVED: 'Eligible',
+                CONDITIONAL_APPROVAL: 'Conditionally eligible',
+                REJECTED: 'Not eligible'
+            }[status] || status || 'Not assessed';
+        }
+
+        function updateLoanCounts() {
+            const counts = {
+                all: loanApplications.length,
+                pending: loanApplications.filter(loan => getAdminStatus(loan) === 'PENDING_REVIEW').length,
+                approved: loanApplications.filter(loan => getAdminStatus(loan) === 'APPROVED').length,
+                rejected: loanApplications.filter(loan => getAdminStatus(loan) === 'REJECTED').length
+            };
+            document.getElementById('allCount').textContent = counts.all;
+            document.getElementById('pendingCount').textContent = counts.pending;
+            document.getElementById('approvedCount').textContent = counts.approved;
+            document.getElementById('rejectedCount').textContent = counts.rejected;
+            document.getElementById('totalLoans').textContent = counts.all;
+            document.getElementById('approvedLoans').textContent = counts.approved;
+            document.getElementById('pendingLoans').textContent = counts.pending;
+            document.getElementById('rejectedLoans').textContent = counts.rejected;
+        }
+
+        function switchView(view) {
+            const loanViews = ['all', 'pending', 'approved', 'rejected'];
+            document.getElementById('overviewPanel').hidden = view !== 'overview';
+            document.getElementById('usersPanel').hidden = view !== 'users';
+            document.getElementById('loansPanel').hidden = !loanViews.includes(view);
+            document.querySelectorAll('.sidebar-nav .nav-btn').forEach(button => {
+                const isActive = button.dataset.view === view;
+                button.classList.toggle('active', isActive);
+                if (isActive) {
+                    button.setAttribute('aria-current', 'page');
+                } else {
+                    button.removeAttribute('aria-current');
+                }
+            });
+
+            activeView = view;
+            if (loanViews.includes(view)) {
+                const headings = {
+                    all: 'All Applications',
+                    pending: 'Pending Review',
+                    approved: 'Approved Applications',
+                    rejected: 'Rejected Applications'
+                };
+                document.getElementById('loansHeading').textContent = headings[view];
+                renderLoans();
+            }
+        }
+
+        document.querySelectorAll('[data-view]').forEach(button => {
+            button.addEventListener('click', () => switchView(button.dataset.view));
+        });
+        document.getElementById('loanSearch').addEventListener('input', renderLoans);
+
+        function renderLoans() {
+            const tbody = document.getElementById('loansTableBody');
+            const filters = {
+                all: () => true,
+                pending: loan => getAdminStatus(loan) === 'PENDING_REVIEW',
+                approved: loan => getAdminStatus(loan) === 'APPROVED',
+                rejected: loan => getAdminStatus(loan) === 'REJECTED'
+            };
+            const filter = filters[activeView] || (() => false);
+            const searchTerm = document.getElementById('loanSearch').value.trim().toLowerCase();
+            const visibleLoans = loanApplications.filter(loan => {
+                if (!filter(loan)) return false;
+                if (!searchTerm) return true;
+                const searchable = [
+                    getApplicationReference(loan),
+                    loan.id,
+                    loan.borrowerName,
+                    loan.borrowerEmail,
+                    loan.eligibilityStatus,
+                    displayEligibility(loan.eligibilityStatus),
+                    getAdminStatus(loan)
+                ].join(' ').toLowerCase();
+                return searchable.includes(searchTerm);
+            });
+            if (visibleLoans.length === 0) {
+                const emptyMessages = {
+                    all: 'No loan applications yet.',
+                    pending: 'No applications are awaiting review.',
+                    approved: 'No applications have been approved.',
+                    rejected: 'No applications have been rejected.'
+                };
+                const message = searchTerm && loanApplications.some(filter)
+                    ? 'No applications match that search.'
+                    : emptyMessages[activeView] || 'No applications to display.';
+                tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:#999;">${message}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = visibleLoans.map(loan => {
+                const adminStatus = getAdminStatus(loan);
+                const isPending = adminStatus === 'PENDING_REVIEW';
+                const adminBadge = adminStatus === 'APPROVED'
+                    ? 'badge-active'
+                    : adminStatus === 'REJECTED' ? 'badge-inactive' : 'badge-pending';
+                const adminLabel = {
+                    PENDING_REVIEW: 'Pending review',
+                    APPROVED: 'Approved',
+                    REJECTED: 'Rejected'
+                }[adminStatus] || adminStatus;
+                const remarks = loan.adminRemarks || '';
+                const remarksCell = isPending
+                    ? `<input class="remarks-input" id="remarks-${loan.id}" maxlength="2000"
+                        value="${escapeHtml(remarks)}" aria-label="Underwriting remarks for application ${loan.id}">`
+                    : escapeHtml(remarks || '-');
+                const actionsCell = `<div class="decision-actions">
+                    ${isPending ? `
+                        <button type="button" class="decision-btn approve-btn" data-loan-id="${loan.id}" data-status="APPROVED">Approve</button>
+                        <button type="button" class="decision-btn reject-btn" data-loan-id="${loan.id}" data-status="REJECTED">Reject</button>` : ''}
+                    <button type="button" class="decision-btn audit-btn" data-loan-id="${loan.id}" data-action="audit">History</button>
+                </div>`;
+
+                return `
+                    <tr>
+                        <td>${escapeHtml(getApplicationReference(loan))}</td>
+                        <td>${escapeHtml(loan.borrowerName || '-')}</td>
+                        <td>${escapeHtml(loan.borrowerEmail || '-')}</td>
+                        <td>₹${Math.round(loan.loanAmount || 0).toLocaleString('en-IN')}</td>
+                        <td>₹${Math.round(loan.monthlyEMI || 0).toLocaleString('en-IN')}</td>
+                        <td>${Number(loan.foir || 0).toFixed(1)}%</td>
+                        <td>${escapeHtml(loan.financialHealthScore ?? '-')}</td>
+                        <td>${escapeHtml(displayEligibility(loan.eligibilityStatus))}</td>
+                        <td><span class="badge ${adminBadge}">${escapeHtml(adminLabel)}</span></td>
+                        <td>${loan.appliedAt ? new Date(loan.appliedAt).toLocaleDateString() : '-'}</td>
+                        <td>${remarksCell}</td>
+                        <td>${actionsCell}</td>
+                    </tr>`;
+            }).join('');
+        }
 
         async function loadLoans() {
             try {
-                const response = await fetch('http://localhost:8084/api/loan/all');
-                if (response.ok) {
-                    const loans = await response.json();
-                    document.getElementById('totalLoans').textContent = loans.length;
-                    document.getElementById('approvedLoans').textContent = loans.filter(l => l.eligibilityStatus === 'APPROVED').length;
-                    const tbody = document.getElementById('loansTableBody');
-                    if (loans.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#999;">No loan applications yet</td></tr>';
-                        return;
-                    }
-                    tbody.innerHTML = loans.map((l, i) => `
-                        <tr>
-                            <td>${i + 1}</td>
-                            <td>${l.borrowerName || '-'}</td>
-                            <td>${l.borrowerEmail || '-'}</td>
-                            <td>₹${Math.round(l.loanAmount).toLocaleString('en-IN')}</td>
-                            <td>₹${Math.round(l.monthlyEMI).toLocaleString('en-IN')}</td>
-                            <td>${(l.foir * 100).toFixed(1)}%</td>
-                            <td>${l.financialHealthScore}/100</td>
-                            <td><span class="badge ${l.eligibilityStatus === 'APPROVED' ? 'badge-active' : 'badge-inactive'}">${l.eligibilityStatus}</span></td>
-                            <td>${l.appliedAt ? new Date(l.appliedAt).toLocaleDateString() : '-'}</td>
-                        </tr>`).join('');
+                const response = await fetch('/api/admin/loans', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!response.ok) {
+                    throw new Error(`Loading applications failed (${response.status})`);
                 }
+                loanApplications = (await response.json()).slice().sort((a, b) => a.id - b.id);
+                updateLoanCounts();
+                renderLoans();
             } catch (err) {
-                document.getElementById('loansTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:#e74c3c;">Could not load loans. Make sure LoanMicroservice is running.</td></tr>';
+                showError(err.message || 'Could not load loan applications.');
+                document.getElementById('loansTableBody').innerHTML = '<tr><td colspan="12" style="text-align:center;color:#e74c3c;">Could not load loan applications.</td></tr>';
             }
         }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
+
+        async function loadLoanAudit(loanId) {
+            const modal = document.getElementById('auditModal');
+            const tbody = document.getElementById('auditTableBody');
+            const loan = loanApplications.find(application => String(application.id) === String(loanId));
+            document.getElementById('auditTitle').textContent =
+                `Decision history - ${loan ? getApplicationReference(loan) : loanId}`;
+            modal.hidden = false;
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading decision history...</td></tr>';
+
+            try {
+                const response = await fetch(`/api/admin/loans/${loanId}/audit`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!response.ok) {
+                    throw new Error(`Loading decision history failed (${response.status})`);
+                }
+                const history = await response.json();
+                if (history.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#777;">No decisions have been recorded.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = history.map(item => `
+                    <tr>
+                        <td>${item.reviewedAt ? new Date(item.reviewedAt).toLocaleString() : '-'}</td>
+                        <td>${escapeHtml(item.reviewedBy || '-')}</td>
+                        <td>${escapeHtml(item.previousStatus || '-')}</td>
+                        <td>${escapeHtml(item.newStatus || '-')}</td>
+                        <td>${escapeHtml(item.remarks || '-')}</td>
+                    </tr>`).join('');
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#e74c3c;">${escapeHtml(error.message)}</td></tr>`;
+            }
+        }
+
+        document.getElementById('closeAuditModal').addEventListener('click', () => {
+            document.getElementById('auditModal').hidden = true;
+        });
+
+        document.getElementById('loansTableBody').addEventListener('click', async event => {
+            const auditButton = event.target.closest('button[data-action="audit"]');
+            if (auditButton) {
+                await loadLoanAudit(auditButton.dataset.loanId);
+                return;
+            }
+            const button = event.target.closest('button[data-loan-id][data-status]');
+            if (!button) return;
+
+            const loanId = button.dataset.loanId;
+            const status = button.dataset.status;
+            const remarks = document.getElementById(`remarks-${loanId}`)?.value || '';
+            const query = new URLSearchParams({ status, remarks });
+            button.disabled = true;
+            document.getElementById('errorMessage').style.display = 'none';
+            try {
+                const response = await fetch(`/api/admin/loans/${loanId}/decision?${query}`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!response.ok) {
+                    const message = await response.text();
+                    throw new Error(message || `Decision update failed (${response.status})`);
+                }
+                await loadLoans();
+            } catch (err) {
+                showError(err.message || 'Could not save underwriting decision.');
+                button.disabled = false;
+            }
+        });
+
+        switchView('overview');
+        loadLoans();
     </script>
 </body>
 </html>

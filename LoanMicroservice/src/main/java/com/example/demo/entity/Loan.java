@@ -2,6 +2,8 @@ package com.example.demo.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
+import java.util.Locale;
 import jakarta.persistence.*;
 
 @Entity
@@ -10,6 +12,9 @@ public class Loan {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(unique = true, length = 35)
+    private String applicationReference;
 
     private String borrowerName;
     private String borrowerEmail;
@@ -29,16 +34,26 @@ public class Loan {
     private String scoreClassification;
 
     private LocalDateTime appliedAt;
+    private String adminStatus = "PENDING_REVIEW";
+    @Column(length = 2000)
+    private String adminRemarks;
+    private LocalDateTime reviewedAt;
 
     @PrePersist
     public void prePersist() {
         this.appliedAt = LocalDateTime.now();
+        if (applicationReference == null || applicationReference.isBlank()) {
+            applicationReference = "LN-" + UUID.randomUUID().toString()
+                    .replace("-", "").toUpperCase(Locale.ROOT);
+        }
     }
 
     public Loan() {}
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+    public String getApplicationReference() { return applicationReference; }
+    public void setApplicationReference(String applicationReference) { this.applicationReference = applicationReference; }
     public String getBorrowerName() { return borrowerName; }
     public void setBorrowerName(String borrowerName) { this.borrowerName = borrowerName; }
     public String getBorrowerEmail() { return borrowerEmail; }
@@ -69,4 +84,10 @@ public class Loan {
     public void setScoreClassification(String scoreClassification) { this.scoreClassification = scoreClassification; }
     public LocalDateTime getAppliedAt() { return appliedAt; }
     public void setAppliedAt(LocalDateTime appliedAt) { this.appliedAt = appliedAt; }
+    public String getAdminStatus() { return adminStatus; }
+    public void setAdminStatus(String adminStatus) { this.adminStatus = adminStatus; }
+    public String getAdminRemarks() { return adminRemarks; }
+    public void setAdminRemarks(String adminRemarks) { this.adminRemarks = adminRemarks; }
+    public LocalDateTime getReviewedAt() { return reviewedAt; }
+    public void setReviewedAt(LocalDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
 }

@@ -3,254 +3,1079 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Dashboard</title>
+    <title>Loan Application Portal — User Dashboard</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: #f0f2f5; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #2c3e50;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
         .navbar {
-            background: linear-gradient(135deg, #11998e, #38ef7d);
-            padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(135deg, #11998e, #24b47e);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
         }
-        .navbar h1 { font-size: 20px; }
-        .navbar .user-info { font-size: 14px; }
+        .navbar h1 { font-size: 20px; font-weight: 700; }
+        .navbar .portal-tag {
+            font-size: 12px;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .user-subbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 30px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+        }
+        .profile-menu { position: relative; }
+        .profile-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 10px 5px 5px;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            background: #fff;
+            color: #334155;
+            cursor: pointer;
+            text-align: left;
+        }
+        .profile-toggle:hover, .profile-toggle[aria-expanded="true"] { background: #f8fafc; }
+        .profile-avatar {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 50%;
+            background: #d1fae5;
+            color: #047857;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .profile-summary { display: grid; gap: 2px; }
+        .profile-summary strong { font-size: 13px; }
+        .profile-summary span { color: #64748b; font-size: 11px; }
+        .profile-chevron { color: #64748b; font-size: 12px; }
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            z-index: 20;
+            width: min(320px, calc(100vw - 24px));
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+        }
+        .profile-dropdown[hidden] { display: none; }
+        .profile-dropdown h2 { margin-bottom: 12px; font-size: 15px; }
+        .profile-detail { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid #f1f5f9; }
+        .profile-detail span { color: #64748b; font-size: 11px; text-transform: uppercase; }
+        .profile-detail strong { overflow-wrap: anywhere; color: #0f172a; font-size: 13px; }
+        .profile-link {
+            width: 100%;
+            margin-top: 10px;
+            padding: 9px;
+            border: 0;
+            border-radius: 6px;
+            background: #e8f5e9;
+            color: #087c68;
+            cursor: pointer;
+            font-weight: 600;
+        }
         .logout-btn {
-            background: rgba(255,255,255,0.2); border: 1px solid white;
-            color: white; padding: 6px 14px; border-radius: 5px; cursor: pointer; font-size: 13px;
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #b91c1c;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
         }
-        .logout-btn:hover { background: rgba(255,255,255,0.35); }
-        .main { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .logout-btn:hover { background: #ef4444; color: #ffffff; }
+        .layout-body { display: flex; flex: 1; align-items: flex-start; }
+        .sidebar {
+            position: sticky;
+            top: 0;
+            align-self: flex-start;
+            width: 245px;
+            height: 100vh;
+            overflow-y: auto;
+            background: #132a2e;
+            color: #e2e8f0;
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .sidebar-heading {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+            padding: 6px 12px 10px;
+            font-weight: 700;
+        }
+        .side-tab {
+            padding: 12px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            width: 100%;
+        }
+        .side-tab:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
+        .side-tab.active { background: #11998e; color: #ffffff; font-weight: 600; }
+        .main-content { flex: 1; padding: 28px 32px; max-width: 1080px; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .kpi-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid #11998e;
+        }
+        .kpi-card .kpi-label { font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+        .kpi-card .kpi-val { font-size: 24px; font-weight: 700; color: #0f172a; margin-top: 6px; }
+        .kpi-card .kpi-sub { font-size: 12px; color: #11998e; margin-top: 4px; }
         .card {
-            background: white; border-radius: 10px; padding: 30px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 25px;
+            background: white;
+            border-radius: 10px;
+            padding: 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            margin-bottom: 24px;
         }
-        .card h2 { color: #333; margin-bottom: 20px; font-size: 18px; border-bottom: 2px solid #11998e; padding-bottom: 10px; }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #11998e;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .card-header h2 { color: #333; font-size: 18px; }
+        .required-legend { font-size: 12px; color: #64748b; }
+        .req { color: #e74c3c; font-weight: 700; margin-left: 2px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .form-group { display: flex; flex-direction: column; }
         label { font-size: 13px; color: #555; font-weight: bold; margin-bottom: 5px; }
-        input, select {
-            padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px;
-        }
+        input, select { padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
         input:focus, select:focus { outline: none; border-color: #11998e; }
+        input.invalid { border-color: #e74c3c; background: #fff8f8; }
+        .field-hint { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+        .field-error { font-size: 12px; color: #e74c3c; margin-top: 3px; min-height: 15px; }
         .full-width { grid-column: 1 / -1; }
+
+        /* Action Button Row: Separate Check Eligibility & Submit Buttons */
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 18px;
+        }
+        .check-btn {
+            padding: 13px;
+            background: #ffffff;
+            color: #11998e;
+            border: 2px solid #11998e;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .check-btn:hover { background: #e8f5e9; }
         .submit-btn {
-            width: 100%; padding: 13px; background: #11998e; color: white;
-            border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 10px;
+            padding: 13px;
+            background: #11998e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
         }
-        .submit-btn:hover { background: #0d7a70; }
+        .submit-btn:hover:not(:disabled) { background: #0d7a70; }
+        .submit-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .full-submit-btn {
+            width: 100%;
+            padding: 13px;
+            background: #11998e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .secondary-btn {
+            background: #e8f5e9;
+            color: #11998e;
+            border: 1px solid #11998e;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .secondary-btn:hover { background: #11998e; color: white; }
+
+        .debt-banner {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #0ea5e9;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: #334155;
+        }
         .result-card { display: none; }
-        .status-badge {
-            display: inline-block; padding: 8px 20px; border-radius: 20px;
-            font-weight: bold; font-size: 16px; margin-bottom: 20px;
-        }
-        .APPROVED { background: #d4edda; color: #155724; }
-        .CONDITIONAL_APPROVAL { background: #fff3cd; color: #856404; }
-        .REJECTED { background: #f8d7da; color: #721c24; }
-        .result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+        .APPROVED, .ELIGIBLE { background: #d4edda; color: #155724; }
+        .CONDITIONAL_APPROVAL, .UNDER_REVIEW { background: #fff3cd; color: #856404; }
+        .REJECTED, .NOT_ELIGIBLE { background: #f8d7da; color: #721c24; }
+        .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 18px 0; }
         .result-item { background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center; }
-        .result-item .value { font-size: 22px; font-weight: bold; color: #11998e; }
+        .result-item .value { font-size: 21px; font-weight: bold; color: #11998e; }
         .result-item .label { font-size: 12px; color: #666; margin-top: 4px; }
-        .score-bar-wrap { margin: 15px 0; }
-        .score-bar-bg { background: #e9ecef; border-radius: 10px; height: 14px; }
+        .score-bar-bg { background: #e9ecef; border-radius: 10px; height: 14px; margin: 10px 0 16px; }
         .score-bar { height: 14px; border-radius: 10px; transition: width 0.8s; }
         .recommendations { background: #e8f5e9; padding: 15px; border-radius: 8px; font-size: 14px; color: #2e7d32; line-height: 1.6; }
-        .error-msg { color: #e74c3c; text-align: center; margin-top: 10px; font-size: 14px; }
+        .info-note { background: #fffbeb; border-left: 4px solid #f59e0b; color: #92400e; padding: 11px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 13px; }
+        .success-note { background: #e3f2fd; border-left: 4px solid #1976d2; color: #0d47a1; padding: 11px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 13px; }
+        .error-msg { color: #e74c3c; text-align: center; margin-top: 12px; font-size: 14px; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; color: #444; font-weight: 600; }
+        tr:hover { background: #fafafa; }
+        .empty-state { text-align: center; color: #777; padding: 26px; font-size: 14px; }
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+            font-size: 13px;
+            color: #64748b;
+        }
+        .page-controls { display: flex; align-items: center; gap: 8px; }
+        .page-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .page-btn:hover:not(:disabled) { background: #11998e; color: #ffffff; border-color: #11998e; }
+        .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .profile-row { display: flex; padding: 13px 0; border-bottom: 1px solid #f0f2f5; font-size: 14px; }
+        .profile-row .p-key { width: 180px; font-weight: 600; color: #64748b; }
+        .profile-row .p-val { color: #0f172a; }
+        @media (max-width: 760px) {
+            .navbar { padding: 12px 16px; }
+            .user-subbar { padding: 8px 12px; }
+            .layout-body { display: block; }
+            .sidebar {
+                z-index: 10;
+                display: flex;
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                gap: 4px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 8px;
+            }
+            .sidebar-heading { display: none; }
+            .side-tab { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 10px 12px; }
+            .main-content { padding: 18px 12px; }
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .form-grid, .result-grid, .btn-row { grid-template-columns: 1fr; }
+            .card { padding: 18px; }
+            .card-header, .pagination-bar { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+            .profile-row .p-key { width: 135px; flex-shrink: 0; }
+        }
     </style>
 </head>
 <body>
     <div class="navbar">
         <h1>💰 Loan Application Portal</h1>
-        <div style="display:flex; align-items:center; gap:15px;">
-            <span class="user-info">Welcome, <strong id="navName"></strong></span>
-            <button class="logout-btn" onclick="logout()">Logout</button>
-        </div>
+        <span class="portal-tag">Borrower Workspace</span>
     </div>
 
-    <div class="main">
-        <!-- Loan Eligibility Form -->
-        <div class="card">
-            <h2>Check Loan Eligibility</h2>
-            <form id="loanForm">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Monthly Income (₹)</label>
-                        <input type="number" id="monthlyIncome" placeholder="e.g. 50000" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Monthly Expenses (₹)</label>
-                        <input type="number" id="monthlyExpenses" placeholder="e.g. 20000" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Existing EMI (₹)</label>
-                        <input type="number" id="existingEMI" placeholder="0 if none" value="0" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Total Savings (₹)</label>
-                        <input type="number" id="savings" placeholder="e.g. 100000" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Loan Amount (₹)</label>
-                        <input type="number" id="loanAmount" placeholder="e.g. 500000" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Tenure (Months)</label>
-                        <input type="number" id="tenureMonths" placeholder="e.g. 60" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Interest Rate (% per annum)</label>
-                        <input type="number" id="interestRate" placeholder="e.g. 10.5" step="0.1" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Employment Type</label>
-                        <select id="employmentType">
-                            <option value="SALARIED">Salaried</option>
-                            <option value="SELF_EMPLOYED">Self Employed</option>
-                            <option value="BUSINESS">Business</option>
-                        </select>
-                    </div>
-                    <div class="form-group full-width">
-                        <label>Job Stability</label>
-                        <select id="stableJob">
-                            <option value="true">Stable Job (1+ year)</option>
-                            <option value="false">Unstable / New Job</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="submit-btn">Check Eligibility</button>
-                <div id="formError" class="error-msg"></div>
-            </form>
-        </div>
-
-        <!-- Result Card -->
-        <div class="card result-card" id="resultCard">
-            <h2>Loan Eligibility Result</h2>
-            <div id="statusBadge" class="status-badge"></div>
-
-            <div class="result-grid">
-                <div class="result-item">
-                    <div class="value" id="resEMI"></div>
-                    <div class="label">Monthly EMI (₹)</div>
-                </div>
-                <div class="result-item">
-                    <div class="value" id="resTotalInterest"></div>
-                    <div class="label">Total Interest (₹)</div>
-                </div>
-                <div class="result-item">
-                    <div class="value" id="resTotalRepayment"></div>
-                    <div class="label">Total Repayment (₹)</div>
-                </div>
-                <div class="result-item">
-                    <div class="value" id="resFOIR"></div>
-                    <div class="label">FOIR (%)</div>
-                </div>
-                <div class="result-item">
-                    <div class="value" id="resNetIncome"></div>
-                    <div class="label">Net Income (₹)</div>
-                </div>
-                <div class="result-item">
-                    <div class="value" id="resRisk"></div>
-                    <div class="label">Risk Level</div>
-                </div>
+    <div class="user-subbar">
+        <div class="profile-menu" id="profileMenu">
+            <button type="button" class="profile-toggle" id="profileToggle"
+                    aria-expanded="false" aria-controls="profileDropdown">
+                <span class="profile-avatar" id="profileAvatar">B</span>
+                <span class="profile-summary">
+                    <strong id="navName">Borrower</strong>
+                    <span>Borrower account</span>
+                </span>
+                <span class="profile-chevron" aria-hidden="true">▼</span>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown" hidden>
+                <h2>Borrower Profile</h2>
+                <div class="profile-detail"><span>Full name</span><strong id="menuProfileName">—</strong></div>
+                <div class="profile-detail"><span>Email address</span><strong id="menuProfileEmail">—</strong></div>
+                <div class="profile-detail"><span>Account type</span><strong>Borrower</strong></div>
+                <button type="button" class="profile-link" onclick="openTab('profile')">View full profile</button>
             </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
 
-            <div style="margin-bottom:15px;">
-                <strong>Financial Health Score: <span id="resScore"></span>/100 — <span id="resClassification"></span></strong>
-                <div class="score-bar-wrap">
-                    <div class="score-bar-bg">
-                        <div class="score-bar" id="scoreBar"></div>
+    <div class="layout-body">
+        <aside class="sidebar">
+            <div class="sidebar-heading">Navigation</div>
+            <button class="side-tab active" data-tab="overview" onclick="openTab('overview')">📊 Dashboard Overview</button>
+            <button class="side-tab" data-tab="eligibility" onclick="openTab('eligibility')">📝 Check Loan Eligibility</button>
+            <button class="side-tab" data-tab="applications" onclick="openTab('applications')">📂 My Applications</button>
+            <button class="side-tab" data-tab="calculator" onclick="openTab('calculator')">🧮 EMI Calculator</button>
+            <button class="side-tab" data-tab="profile" onclick="openTab('profile')">👤 My Profile</button>
+        </aside>
+
+        <main class="main-content">
+            <section id="panel-overview" class="tab-panel active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Applications</div>
+                        <div class="kpi-val" id="kpiTotal">0</div>
+                        <div class="kpi-sub">Submitted requests</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Admin Approved</div>
+                        <div class="kpi-val" id="kpiApproved">0</div>
+                        <div class="kpi-sub">Applications approved after review</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Health Score</div>
+                        <div class="kpi-val" id="kpiScore">—</div>
+                        <div class="kpi-sub" id="kpiClass">No check yet</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Approved Monthly EMI</div>
+                        <div class="kpi-val" id="kpiEMI">₹0</div>
+                        <div class="kpi-sub">Latest approved loan</div>
                     </div>
                 </div>
-            </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Recent Loan Activity</h2>
+                        <button class="secondary-btn" onclick="openTab('eligibility')">+ Apply / Check Eligibility</button>
+                    </div>
+                    <div id="overviewHistoryBox"><div class="empty-state">Loading your recent applications...</div></div>
+                </div>
+            </section>
 
-            <div class="recommendations" id="resRecommendations"></div>
-        </div>
+            <section id="panel-eligibility" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Check Loan Eligibility & Apply</h2>
+                        <span class="required-legend"><span class="req">*</span> All fields are required</span>
+                    </div>
+
+                    <div id="existingDebtBanner" class="debt-banner">
+                        Checking your existing loan commitments...
+                    </div>
+
+                    <form id="loanForm" novalidate>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="monthlyIncome">Monthly Income (₹)<span class="req">*</span></label>
+                                <input type="number" id="monthlyIncome" placeholder="e.g. 50000" min="1000" max="100000000" step="1" required>
+                                <span class="field-hint">Min ₹1,000 — Max ₹10,00,00,000 (9 digits)</span>
+                                <span class="field-error" id="err-monthlyIncome"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="monthlyExpenses">Monthly Expenses (₹)<span class="req">*</span></label>
+                                <input type="number" id="monthlyExpenses" placeholder="e.g. 20000" min="0" max="100000000" step="1" required>
+                                <span class="field-hint">Min ₹0 — Max ₹10,00,00,000</span>
+                                <span class="field-error" id="err-monthlyExpenses"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="existingEMI">Existing EMI (₹)<span class="req">*</span></label>
+                                <input type="number" id="existingEMI" placeholder="0 if none" value="0" min="0" max="100000000" step="1" required>
+                                <span class="field-hint">Enter 0 if no external EMIs</span>
+                                <span class="field-error" id="err-existingEMI"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="savings">Total Savings (₹)<span class="req">*</span></label>
+                                <input type="number" id="savings" placeholder="e.g. 100000" min="0" max="100000000" step="1" required>
+                                <span class="field-hint">Available liquid savings buffer</span>
+                                <span class="field-error" id="err-savings"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanAmount">Loan Amount (₹)<span class="req">*</span></label>
+                                <input type="number" id="loanAmount" placeholder="e.g. 500000" min="1000" max="100000000" step="1" required>
+                                <span class="field-hint">Min ₹1,000 — Max ₹10,00,00,000</span>
+                                <span class="field-error" id="err-loanAmount"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="tenureMonths">Tenure (Months)<span class="req">*</span></label>
+                                <input type="number" id="tenureMonths" placeholder="e.g. 60" min="1" max="360" step="1" required>
+                                <span class="field-hint">1 to 360 months (up to 30 years)</span>
+                                <span class="field-error" id="err-tenureMonths"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="interestRate">Interest Rate (% per annum)<span class="req">*</span></label>
+                                <input type="number" id="interestRate" placeholder="e.g. 10.5" step="0.1" min="0.1" max="50" required>
+                                <span class="field-hint">0.1% to 50% per annum</span>
+                                <span class="field-error" id="err-interestRate"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="employmentType">Employment Type<span class="req">*</span></label>
+                                <select id="employmentType" required>
+                                    <option value="SALARIED">Salaried</option>
+                                    <option value="SELF_EMPLOYED">Self Employed</option>
+                                    <option value="BUSINESS">Business</option>
+                                </select>
+                                <span class="field-hint">Select primary income source</span>
+                                <span class="field-error" id="err-employmentType"></span>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="stableJob">Job Stability<span class="req">*</span></label>
+                                <select id="stableJob" required>
+                                    <option value="true">Stable Job (1+ year)</option>
+                                    <option value="false">Unstable / New Job</option>
+                                </select>
+                                <span class="field-hint">Employment continuity status</span>
+                                <span class="field-error" id="err-stableJob"></span>
+                            </div>
+                        </div>
+
+                        <!-- Two Separate Buttons: 1. Check Eligibility  2. Submit Application -->
+                        <div class="btn-row">
+                            <button type="button" id="checkEligibilityBtn" class="check-btn" onclick="handleCheckEligibility()">
+                                1. Check Eligibility
+                            </button>
+                            <button type="button" id="submitLoanBtn" class="submit-btn" onclick="handleSubmitApplication()" disabled title="Check eligibility first before submitting">
+                                2. Submit Loan Application
+                            </button>
+                        </div>
+                        <div id="formError" class="error-msg"></div>
+                    </form>
+                </div>
+
+                <div class="card result-card" id="resultCard">
+                    <div class="card-header">
+                        <h2>System Eligibility & Debt Advisory</h2>
+                        <span id="statusBadge" class="status-badge"></span>
+                    </div>
+                    <div id="advisoryNote" class="info-note">
+                        ℹ️ Preview Only — Not yet submitted. Review your debt impact below, then click <strong>2. Submit Loan Application</strong> if you wish to apply.
+                    </div>
+                    <div class="result-grid">
+                        <div class="result-item"><div class="value" id="resEMI"></div><div class="label">Monthly EMI (₹)</div></div>
+                        <div class="result-item"><div class="value" id="resTotalInterest"></div><div class="label">Total Interest (₹)</div></div>
+                        <div class="result-item"><div class="value" id="resTotalRepayment"></div><div class="label">Total Repayment (₹)</div></div>
+                        <div class="result-item"><div class="value" id="resFOIR"></div><div class="label">FOIR (%)</div></div>
+                        <div class="result-item"><div class="value" id="resNetIncome"></div><div class="label">Net Income (₹)</div></div>
+                        <div class="result-item"><div class="value" id="resRisk"></div><div class="label">Risk Level</div></div>
+                    </div>
+                    <div style="margin-bottom:15px;">
+                        <strong>Financial Health Score: <span id="resScore"></span>/100 — <span id="resClassification"></span></strong>
+                        <div class="score-bar-bg"><div class="score-bar" id="scoreBar"></div></div>
+                    </div>
+                    <div class="recommendations" id="resRecommendations"></div>
+                </div>
+            </section>
+
+            <section id="panel-applications" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>My Loan Applications & Status</h2>
+                        <button class="secondary-btn" onclick="loadLoanHistory()">↻ Refresh</button>
+                    </div>
+                    <div id="fullHistoryBox"><div class="empty-state">Loading your loan applications...</div></div>
+                </div>
+            </section>
+
+            <section id="panel-calculator" class="tab-panel">
+                <div class="card">
+                    <div class="card-header"><h2>Quick EMI Calculator</h2></div>
+                    <form id="emiCalcForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Loan Amount (₹)<span class="req">*</span></label>
+                                <input type="number" id="calcPrincipal" value="300000" min="1000" max="100000000" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Interest Rate (% per annum)<span class="req">*</span></label>
+                                <input type="number" id="calcRate" value="10.5" step="0.1" min="0.1" max="50" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Tenure (Months)<span class="req">*</span></label>
+                                <input type="number" id="calcMonths" value="36" min="1" max="360" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="full-submit-btn">Calculate EMI</button>
+                    </form>
+                    <div id="calcResult" class="result-grid" style="display:none;">
+                        <div class="result-item"><div class="value" id="calcMonthlyEMI">₹0</div><div class="label">Monthly EMI (₹)</div></div>
+                        <div class="result-item"><div class="value" id="calcTotalInterest">₹0</div><div class="label">Total Interest (₹)</div></div>
+                        <div class="result-item"><div class="value" id="calcTotalRepayment">₹0</div><div class="label">Total Repayment (₹)</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="panel-profile" class="tab-panel">
+                <div class="card">
+                    <div class="card-header"><h2>Borrower Profile</h2></div>
+                    <div class="profile-row"><div class="p-key">Full Name</div><div class="p-val" id="profName">—</div></div>
+                    <div class="profile-row"><div class="p-key">Email Address</div><div class="p-val" id="profEmail">—</div></div>
+                    <div class="profile-row"><div class="p-key">Account Type</div><div class="p-val">Borrower</div></div>
+                </div>
+            </section>
+        </main>
     </div>
 
     <script>
-        // Set user name in navbar
+        const LOAN_API = '/api/loan';
         const firstName = localStorage.getItem('userFirstName') || '';
         const lastName = localStorage.getItem('userLastName') || '';
-        document.getElementById('navName').textContent = firstName + ' ' + lastName;
+        const userEmail = localStorage.getItem('userEmail') || '';
+        const fullName = (firstName + ' ' + lastName).trim() || 'Borrower';
 
-        // Redirect to login if not logged in
+        let allSortedLoans = [];
+        let overviewPage = 1;
+        const OVERVIEW_PAGE_SIZE = 3;
+        let fullPage = 1;
+        const FULL_PAGE_SIZE = 5;
+        let lastCheckedPayload = null;
+        let lastCheckedResult = null;
+
+        document.getElementById('navName').textContent = fullName;
+        document.getElementById('profName').textContent = fullName;
+        document.getElementById('profEmail').textContent = userEmail || '—';
+        document.getElementById('menuProfileName').textContent = fullName;
+        document.getElementById('menuProfileEmail').textContent = userEmail || '—';
+        document.getElementById('profileAvatar').textContent = fullName
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(part => part.charAt(0))
+            .join('')
+            .toUpperCase() || 'B';
+
         if (!localStorage.getItem('userToken')) {
-            window.location.href = 'http://localhost:8082/login';
+            window.location.href = 'https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/login';
         }
 
-        document.getElementById('loanForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            document.getElementById('formError').textContent = '';
-            document.getElementById('resultCard').style.display = 'none';
+        function openTab(tabName) {
+            document.querySelectorAll('.side-tab').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.side-tab[data-tab="${tabName}"]`).classList.add('active');
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById('panel-' + tabName).classList.add('active');
+            setProfileMenuOpen(false);
+        }
 
-            const payload = {
-                monthlyIncome: parseFloat(document.getElementById('monthlyIncome').value),
-                monthlyExpenses: parseFloat(document.getElementById('monthlyExpenses').value),
-                existingEMI: parseFloat(document.getElementById('existingEMI').value),
-                savings: parseFloat(document.getElementById('savings').value),
-                loanAmount: parseFloat(document.getElementById('loanAmount').value),
-                tenureMonths: parseInt(document.getElementById('tenureMonths').value),
-                interestRate: parseFloat(document.getElementById('interestRate').value),
-                employmentType: document.getElementById('employmentType').value,
-                stableJob: document.getElementById('stableJob').value === 'true',
-                borrowerName: firstName + ' ' + lastName,
-                userEmail: localStorage.getItem('userEmail')
-            };
+        function setProfileMenuOpen(isOpen) {
+            document.getElementById('profileToggle').setAttribute('aria-expanded', String(isOpen));
+            document.getElementById('profileDropdown').hidden = !isOpen;
+        }
 
-            try {
-                const response = await fetch('http://localhost:8084/api/loan/check-eligibility', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!response.ok) throw new Error('Server error');
-                const data = await response.json();
-                showResult(data);
-            } catch (err) {
-                document.getElementById('formError').textContent = 'Failed to check eligibility. Make sure Loan service is running on port 8084.';
+        document.getElementById('profileToggle').addEventListener('click', event => {
+            event.stopPropagation();
+            const isOpen = document.getElementById('profileToggle').getAttribute('aria-expanded') === 'true';
+            setProfileMenuOpen(!isOpen);
+        });
+        document.addEventListener('click', event => {
+            if (!document.getElementById('profileMenu').contains(event.target)) {
+                setProfileMenuOpen(false);
             }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') setProfileMenuOpen(false);
         });
 
         function fmt(num) {
-            return Math.round(num).toLocaleString('en-IN');
+            if (!isFinite(num)) return 'Overflow';
+            return Math.round(num || 0).toLocaleString('en-IN');
         }
 
-        function showResult(data) {
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
+
+        function getApplicationReference(loan) {
+            return loan.applicationReference || `LN-LEGACY-${loan.id}`;
+        }
+
+        function eligibilityPresentation(status) {
+            const labels = {
+                APPROVED: { label: 'Eligible', className: 'ELIGIBLE' },
+                CONDITIONAL_APPROVAL: { label: 'Conditionally eligible', className: 'CONDITIONAL_APPROVAL' },
+                REJECTED: { label: 'Not eligible', className: 'NOT_ELIGIBLE' }
+            };
+            return labels[status] || { label: status || 'Not assessed', className: '' };
+        }
+
+        function adminStatusLabel(status) {
+            return {
+                PENDING_REVIEW: 'Pending review',
+                APPROVED: 'Approved',
+                REJECTED: 'Rejected'
+            }[status] || status || 'Pending review';
+        }
+
+        const fieldRules = {
+            monthlyIncome: { label: 'Monthly Income', min: 1000, max: 100000000, unit: '₹' },
+            monthlyExpenses: { label: 'Monthly Expenses', min: 0, max: 100000000, unit: '₹' },
+            existingEMI: { label: 'Existing EMI', min: 0, max: 100000000, unit: '₹' },
+            savings: { label: 'Total Savings', min: 0, max: 100000000, unit: '₹' },
+            loanAmount: { label: 'Loan Amount', min: 1000, max: 100000000, unit: '₹' },
+            tenureMonths: { label: 'Tenure', min: 1, max: 360, unit: ' months' },
+            interestRate: { label: 'Interest Rate', min: 0.1, max: 50, unit: '%' }
+        };
+
+        function setFieldError(id, msg) {
+            const input = document.getElementById(id);
+            const err = document.getElementById('err-' + id);
+            if (input) input.classList.add('invalid');
+            if (err) err.textContent = msg;
+        }
+
+        function clearSingleFieldError(id) {
+            const input = document.getElementById(id);
+            const err = document.getElementById('err-' + id);
+            if (input) input.classList.remove('invalid');
+            if (err) err.textContent = '';
+        }
+
+        // Validate a single field after the user finishes entering a value
+        function validateSingleField(id) {
+            const rule = fieldRules[id];
+            if (!rule) return true;
+
+            const raw = document.getElementById(id).value.trim();
+            if (raw === '') {
+                setFieldError(id, `${rule.label} is required. Please enter a value.`);
+                return false;
+            }
+
+            const num = Number(raw);
+            if (isNaN(num)) {
+                setFieldError(id, `${rule.label} must be a valid number.`);
+                return false;
+            }
+            if (!isFinite(num) || num > rule.max) {
+                const maxFormatted = rule.unit === '₹'
+                    ? `₹${rule.max.toLocaleString('en-IN')} (₹10 Crore)`
+                    : `${rule.max}${rule.unit}`;
+                setFieldError(id, `${rule.label} is too high. Maximum allowed is ${maxFormatted}.`);
+                return false;
+            }
+            if (num < rule.min) {
+                const minFormatted = rule.unit === '₹'
+                    ? `₹${rule.min.toLocaleString('en-IN')}`
+                    : `${rule.min}${rule.unit}`;
+                setFieldError(id, `${rule.label} cannot be less than ${minFormatted}.`);
+                return false;
+            }
+
+            clearSingleFieldError(id);
+            return true;
+        }
+
+        // Cross-field check after Income, Expenses, or Savings are entered
+        function validateIncomeExpensesRelation() {
+            const income = Number(document.getElementById('monthlyIncome').value);
+            const expenses = Number(document.getElementById('monthlyExpenses').value);
+            const savings = Number(document.getElementById('savings').value);
+
+            if (!isFinite(income) || !isFinite(expenses) || income > 100000000 || expenses > 100000000) {
+                return false;
+            }
+
+            if (document.getElementById('monthlyIncome').value.trim() !== '' &&
+                document.getElementById('monthlyExpenses').value.trim() !== '' &&
+                expenses > income) {
+                if (document.getElementById('savings').value.trim() !== '' && savings <= 0) {
+                    setFieldError('monthlyExpenses', `Expenses (₹${fmt(expenses)}) exceed Monthly Income (₹${fmt(income)}) with ₹0 savings.`);
+                    setFieldError('savings', 'Add savings buffer or reduce expenses below Monthly Income.');
+                    return false;
+                } else if (document.getElementById('savings').value.trim() === '') {
+                    setFieldError('monthlyExpenses', `Expenses (₹${fmt(expenses)}) exceed Monthly Income (₹${fmt(income)}). Enter Total Savings to check buffer.`);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Attach blur (when user leaves the input) and live re-check listeners to every field
+        Object.keys(fieldRules).forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+
+            el.addEventListener('blur', () => {
+                const ok = validateSingleField(id);
+                if (ok && (id === 'monthlyIncome' || id === 'monthlyExpenses' || id === 'savings')) {
+                    validateIncomeExpensesRelation();
+                }
+            });
+
+            el.addEventListener('input', () => {
+                document.getElementById('submitLoanBtn').disabled = true;
+                document.getElementById('formError').textContent = '';
+                // If an error was already shown on this field, re-validate live as the user fixes it
+                if (el.classList.contains('invalid')) {
+                    const ok = validateSingleField(id);
+                    if (ok && (id === 'monthlyIncome' || id === 'monthlyExpenses' || id === 'savings')) {
+                        validateIncomeExpensesRelation();
+                    }
+                }
+            });
+        });
+
+        function validateLoanForm() {
+            document.getElementById('formError').textContent = '';
+            let allValid = true;
+
+            for (const id of Object.keys(fieldRules)) {
+                if (!validateSingleField(id)) {
+                    allValid = false;
+                }
+            }
+
+            if (!validateIncomeExpensesRelation()) {
+                allValid = false;
+            }
+
+            if (!allValid) {
+                document.getElementById('formError').textContent = 'Please fix the errors highlighted in red above before checking eligibility.';
+                return null;
+            }
+
+            const monthlyIncome = Number(document.getElementById('monthlyIncome').value);
+            const monthlyExpenses = Number(document.getElementById('monthlyExpenses').value);
+            const savings = Number(document.getElementById('savings').value);
+
+            if (monthlyExpenses > monthlyIncome && savings > 0) {
+                const proceed = confirm(
+                    `Warning: Monthly expenses (₹${fmt(monthlyExpenses)}) exceed monthly income (₹${fmt(monthlyIncome)}). ` +
+                    `Proceed using your ₹${fmt(savings)} savings buffer?`
+                );
+                if (!proceed) return null;
+            }
+
+            return {
+                monthlyIncome,
+                monthlyExpenses,
+                existingEMI: Number(document.getElementById('existingEMI').value),
+                savings,
+                loanAmount: Number(document.getElementById('loanAmount').value),
+                tenureMonths: Math.round(Number(document.getElementById('tenureMonths').value)),
+                interestRate: Number(document.getElementById('interestRate').value),
+                employmentType: document.getElementById('employmentType').value,
+                stableJob: document.getElementById('stableJob').value === 'true',
+                borrowerName: fullName
+            };
+        }
+
+        // BUTTON 1: Check Eligibility
+        async function handleCheckEligibility() {
+            const payload = validateLoanForm();
+            if (!payload) return;
+
+            document.getElementById('resultCard').style.display = 'none';
+            const checkBtn = document.getElementById('checkEligibilityBtn');
+            checkBtn.disabled = true;
+            checkBtn.textContent = 'Checking...';
+
+            try {
+                const approvedEMISum = allSortedLoans
+                    .filter(loan => loan.adminStatus === 'APPROVED')
+                    .reduce((sum, l) => sum + (l.monthlyEMI || 0), 0);
+
+                const previewPayload = {
+                    ...payload,
+                    existingEMI: payload.existingEMI + approvedEMISum
+                };
+
+                const response = await fetch(`${LOAN_API}/check-eligibility`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(previewPayload)
+                });
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(errText || 'Server validation failed');
+                }
+                const data = await response.json();
+
+                lastCheckedPayload = previewPayload;
+                lastCheckedResult = data;
+
+                showResult(data, false);
+                document.getElementById('submitLoanBtn').disabled = false;
+                await loadLoanHistory();
+            } catch (err) {
+                document.getElementById('formError').textContent = err.message || 'Failed to check eligibility. Make sure Loan service (8084) is running.';
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.textContent = '1. Check Eligibility';
+            }
+        }
+
+        // BUTTON 2: Submit Loan Application
+        async function handleSubmitApplication() {
+            if (!lastCheckedPayload) {
+                document.getElementById('formError').textContent = 'Please click "1. Check Eligibility" first.';
+                return;
+            }
+            const submitBtn = document.getElementById('submitLoanBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            try {
+                const response = await fetch(`${LOAN_API}/apply`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('userToken')
+                    },
+                    body: JSON.stringify(lastCheckedPayload)
+                });
+                if (!response.ok) {
+                    const message = await response.text();
+                    throw new Error(message || `Application submission failed (${response.status})`);
+                }
+                const savedData = await response.json();
+                showResult(lastCheckedResult, true, savedData);
+                lastCheckedPayload = null;
+                lastCheckedResult = null;
+                await loadLoanHistory();
+            } catch (err) {
+                document.getElementById('formError').textContent =
+                    err.message || 'Unable to submit your loan application.';
+            } finally {
+                submitBtn.textContent = '2. Submit Loan Application';
+                submitBtn.disabled = !lastCheckedPayload;
+            }
+        }
+
+        function showResult(data, isSubmitted, application) {
             const card = document.getElementById('resultCard');
             card.style.display = 'block';
 
+            const note = document.getElementById('advisoryNote');
+            const systemAssessment = eligibilityPresentation(data.eligibilityStatus);
+            if (isSubmitted) {
+                note.className = 'success-note';
+                note.textContent = `Application ${getApplicationReference(application)} submitted. Admin decision: Pending review. Your system assessment (${systemAssessment.label}) is advisory. Track updates under My Applications.`;
+            } else {
+                note.className = 'info-note';
+                note.textContent = `System assessment: ${systemAssessment.label}. This is not an admin decision. If you submit, your application will be reviewed by an admin.`;
+            }
+
             const badge = document.getElementById('statusBadge');
-            badge.textContent = data.eligibilityStatus.replace('_', ' ');
-            badge.className = 'status-badge ' + data.eligibilityStatus;
+            badge.textContent = systemAssessment.label;
+            badge.className = 'status-badge ' + systemAssessment.className;
 
             document.getElementById('resEMI').textContent = '₹' + fmt(data.monthlyEMI);
             document.getElementById('resTotalInterest').textContent = '₹' + fmt(data.totalInterest);
             document.getElementById('resTotalRepayment').textContent = '₹' + fmt(data.totalRepayment);
-            document.getElementById('resFOIR').textContent = (data.foir * 100).toFixed(1) + '%';
+            document.getElementById('resFOIR').textContent = Number(data.foir || 0).toFixed(1) + '%';
             document.getElementById('resNetIncome').textContent = '₹' + fmt(data.netIncome);
-            document.getElementById('resRisk').textContent = data.riskLevel;
+            document.getElementById('resRisk').textContent = data.riskLevel || '—';
 
-            const score = data.financialHealthScore;
+            const score = data.financialHealthScore || 0;
             document.getElementById('resScore').textContent = score;
-            document.getElementById('resClassification').textContent = data.scoreClassification;
-
+            document.getElementById('resClassification').textContent = data.scoreClassification || '';
             const bar = document.getElementById('scoreBar');
-            const color = score >= 75 ? '#11998e' : score >= 50 ? '#f39c12' : '#e74c3c';
             bar.style.width = score + '%';
-            bar.style.background = color;
-
-            document.getElementById('resRecommendations').textContent = data.recommendations;
-
+            bar.style.background = score >= 75 ? '#11998e' : score >= 50 ? '#f39c12' : '#e74c3c';
+            document.getElementById('resRecommendations').textContent = data.recommendations || '';
             card.scrollIntoView({ behavior: 'smooth' });
         }
+
+        function renderPaginatedTable(containerId, loansList, page, pageSize, changePageFnName) {
+            const container = document.getElementById(containerId);
+            const totalItems = loansList.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+            const safePage = Math.min(Math.max(1, page), totalPages);
+            const startIdx = (safePage - 1) * pageSize;
+            const endIdx = Math.min(startIdx + pageSize, totalItems);
+            const pageItems = loansList.slice(startIdx, endIdx);
+
+            const rows = pageItems.map(loan => {
+                const dateStr = loan.appliedAt ? new Date(loan.appliedAt).toLocaleDateString('en-IN') : 'Recent';
+                const eligibilityStatus = loan.eligibilityStatus || '—';
+                const adminStatus = loan.adminStatus || 'PENDING_REVIEW';
+                const eligibility = eligibilityPresentation(eligibilityStatus);
+                return `<tr>
+                    <td>${escapeHtml(getApplicationReference(loan))}</td>
+                    <td>${dateStr}</td>
+                    <td>₹${fmt(loan.loanAmount)} (${loan.tenureMonths}m)</td>
+                    <td>₹${fmt(loan.monthlyEMI)}/mo</td>
+                    <td>${loan.financialHealthScore}/100</td>
+                    <td><span class="status-badge ${eligibility.className}">${escapeHtml(eligibility.label)}</span></td>
+                    <td>${escapeHtml(adminStatusLabel(adminStatus))}</td>
+                    <td>${escapeHtml(loan.adminRemarks || '—')}</td>
+                </tr>`;
+            }).join('');
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Application Reference</th>
+                            <th>Date</th>
+                            <th>Loan & Tenure</th>
+                            <th>Monthly EMI</th>
+                            <th>Health Score</th>
+                            <th>System Check</th>
+                            <th>Admin Status</th>
+                            <th>Admin Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <div class="pagination-bar">
+                    <span>Showing ${startIdx + 1}–${endIdx} of ${totalItems} applications</span>
+                    <div class="page-controls">
+                        <button class="page-btn" onclick="${changePageFnName}(${safePage - 1})" ${safePage <= 1 ? 'disabled' : ''}>← Prev</button>
+                        <span>Page <strong>${safePage}</strong> of <strong>${totalPages}</strong></span>
+                        <button class="page-btn" onclick="${changePageFnName}(${safePage + 1})" ${safePage >= totalPages ? 'disabled' : ''}>Next →</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function changeOverviewPage(newPage) {
+            overviewPage = newPage;
+            renderPaginatedTable('overviewHistoryBox', allSortedLoans, overviewPage, OVERVIEW_PAGE_SIZE, 'changeOverviewPage');
+        }
+
+        function changeFullPage(newPage) {
+            fullPage = newPage;
+            renderPaginatedTable('fullHistoryBox', allSortedLoans, fullPage, FULL_PAGE_SIZE, 'changeFullPage');
+        }
+
+        async function loadLoanHistory() {
+            const fullBox = document.getElementById('fullHistoryBox');
+            const overviewBox = document.getElementById('overviewHistoryBox');
+            const banner = document.getElementById('existingDebtBanner');
+
+            if (!userEmail) {
+                const msg = '<div class="empty-state">Log in with an email address to view your applications.</div>';
+                fullBox.innerHTML = msg;
+                overviewBox.innerHTML = msg;
+                banner.textContent = 'Log in to check your existing active loan commitments.';
+                return;
+            }
+            try {
+                const res = await fetch(`${LOAN_API}/history`, {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('userToken') }
+                });
+                if (!res.ok) throw new Error('History fetch failed');
+                const loans = await res.json();
+                if (!loans || loans.length === 0) {
+                    allSortedLoans = [];
+                    document.getElementById('kpiTotal').textContent = '0';
+                    document.getElementById('kpiApproved').textContent = '0';
+                    document.getElementById('kpiEMI').textContent = '₹0';
+                    const empty = '<div class="empty-state">No loan applications yet. Open <strong>Check Loan Eligibility</strong> in the sidebar to check your eligibility.</div>';
+                    fullBox.innerHTML = empty;
+                    overviewBox.innerHTML = empty;
+                    banner.innerHTML = '<strong>Existing Commitments:</strong> You currently have <strong>0</strong> loans on file.';
+                    return;
+                }
+
+                allSortedLoans = loans.slice().sort((a, b) => a.id - b.id);
+                const latest = allSortedLoans[allSortedLoans.length - 1];
+                const approvedLoans = allSortedLoans.filter(loan => loan.adminStatus === 'APPROVED');
+                const latestApproved = approvedLoans.length > 0 ? approvedLoans[approvedLoans.length - 1] : null;
+                const totalApprovedEMI = approvedLoans.reduce((sum, l) => sum + (l.monthlyEMI || 0), 0);
+
+                document.getElementById('kpiTotal').textContent = allSortedLoans.length;
+                document.getElementById('kpiApproved').textContent = approvedLoans.length;
+                document.getElementById('kpiScore').textContent = latest.financialHealthScore + '/100';
+                document.getElementById('kpiClass').textContent = latest.scoreClassification || '';
+                document.getElementById('kpiEMI').textContent = latestApproved ? '₹' + fmt(latestApproved.monthlyEMI) : '₹0';
+
+                banner.innerHTML = `<strong>Existing Debt Summary:</strong> You have <strong>${approvedLoans.length}</strong> approved loan(s) with a combined monthly EMI of <strong>₹${fmt(totalApprovedEMI)}/mo</strong>. This will be factored automatically into your eligibility check.`;
+
+                overviewPage = 1;
+                fullPage = 1;
+                renderPaginatedTable('overviewHistoryBox', allSortedLoans, overviewPage, OVERVIEW_PAGE_SIZE, 'changeOverviewPage');
+                renderPaginatedTable('fullHistoryBox', allSortedLoans, fullPage, FULL_PAGE_SIZE, 'changeFullPage');
+            } catch (err) {
+                const errHtml = '<div class="error-msg">Unable to load applications from LoanMicroservice (8084).</div>';
+                fullBox.innerHTML = errHtml;
+                overviewBox.innerHTML = errHtml;
+                banner.textContent = 'Unable to load existing loan commitments.';
+            }
+        }
+
+        document.getElementById('emiCalcForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const principal = document.getElementById('calcPrincipal').value;
+            const rate = document.getElementById('calcRate').value;
+            const months = document.getElementById('calcMonths').value;
+            try {
+                const res = await fetch(`${LOAN_API}/calculate-emi?principal=${principal}&rate=${rate}&months=${months}`);
+                if (!res.ok) throw new Error('Calc error');
+                const data = await res.json();
+                document.getElementById('calcMonthlyEMI').textContent = '₹' + fmt(data.monthlyEMI);
+                document.getElementById('calcTotalInterest').textContent = '₹' + fmt(data.totalInterest);
+                document.getElementById('calcTotalRepayment').textContent = '₹' + fmt(data.totalRepayment);
+                document.getElementById('calcResult').style.display = 'grid';
+            } catch (err) {
+                alert('Failed to calculate EMI. Check that port 8084 is running.');
+            }
+        });
 
         function logout() {
             localStorage.removeItem('userToken');
             localStorage.removeItem('userEmail');
             localStorage.removeItem('userFirstName');
             localStorage.removeItem('userLastName');
-            window.location.href = 'http://localhost:8082/login';
+            window.location.href = 'https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/login';
         }
+
+        loadLoanHistory();
     </script>
 </body>
 </html>
