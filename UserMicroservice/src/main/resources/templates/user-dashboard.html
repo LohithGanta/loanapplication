@@ -596,13 +596,30 @@
             window.location.href = 'https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/login';
         }
 
-        function openTab(tabName) {
+        const dashboardTabs = new Set(['overview', 'eligibility', 'applications', 'calculator', 'profile']);
+
+        function openTab(tabName, updateUrl = true) {
+            if (!dashboardTabs.has(tabName)) return;
+
             document.querySelectorAll('.side-tab').forEach(btn => btn.classList.remove('active'));
             document.querySelector(`.side-tab[data-tab="${tabName}"]`).classList.add('active');
             document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
             document.getElementById('panel-' + tabName).classList.add('active');
             setProfileMenuOpen(false);
+
+            if (updateUrl && window.location.hash !== `#${tabName}`) {
+                window.history.pushState({ dashboardTab: tabName }, '', `#${tabName}`);
+            }
         }
+
+        function openTabFromUrl() {
+            const tabName = window.location.hash.slice(1);
+            openTab(dashboardTabs.has(tabName) ? tabName : 'overview', false);
+        }
+
+        window.addEventListener('popstate', openTabFromUrl);
+        window.addEventListener('hashchange', openTabFromUrl);
+        openTabFromUrl();
 
         function setProfileMenuOpen(isOpen) {
             document.getElementById('profileToggle').setAttribute('aria-expanded', String(isOpen));
