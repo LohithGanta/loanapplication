@@ -15,8 +15,8 @@ public class AdminBootstrapConfiguration {
     public CommandLineRunner seedDefaultAdmin(
             AdminRepository adminRepository,
             AdminService adminService,
-            @Value("${admin.bootstrap.email:admin@loanportal.com}") String email,
-            @Value("${admin.bootstrap.password:Admin@123}") String password) {
+            @Value("${admin.bootstrap.email}") String email,
+            @Value("${admin.bootstrap.password}") String password) {
         return args -> {
             if (adminRepository.count() != 0) {
                 return;

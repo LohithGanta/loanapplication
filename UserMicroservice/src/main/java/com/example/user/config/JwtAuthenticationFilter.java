@@ -35,6 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                path.equals("/error") || 
                path.equals("/favicon.ico") ||
                path.startsWith("/api/auth/") ||
+               path.equals("/api/user/all") ||
                path.startsWith("/static/");
     }
 

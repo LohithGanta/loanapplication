@@ -1,11 +1,13 @@
 spring:
+  profiles:
+    default: local
   application:
     name: FINANCIAL-ADVISOR-MICROSERVICE
 
   datasource:
     url: jdbc:mysql://localhost:3306/financial_advisor_db
     username: ${SPRING_DATASOURCE_USERNAME:root}
-    password: ${SPRING_DATASOURCE_PASSWORD:0205}
+    password: ${SPRING_DATASOURCE_PASSWORD}
 
   jpa:
     hibernate:
@@ -24,7 +26,7 @@ eureka:
 
 gemini:
   api:
-    key: ${GEMINI_API_KEY:your-gemini-api-key-here}
+    key: ${GEMINI_API_KEY}
     model: gemini-pro
     project-id: ${GEMINI_PROJECT_ID:your-project-id}
     location: us-central1

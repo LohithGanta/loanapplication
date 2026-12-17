@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    password: "0205"
+
+gemini:
+  api:
+    key: local-placeholder

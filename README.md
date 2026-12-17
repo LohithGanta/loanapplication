@@ -48,13 +48,27 @@ cd C:\Users\lohith\Desktop\Loan_application\demo
 .\mvnw.cmd spring-boot:run -pl ServiceRegistry
 
 # Terminal 2: AdminMicroservice
-$env:SPRING_DATASOURCE_USERNAME='root'
-$env:SPRING_DATASOURCE_PASSWORD='0205'
 .\mvnw.cmd spring-boot:run -pl AdminMicroservice
 
 # Terminal 3: API Gateway
 .\mvnw.cmd spring-boot:run -pl ApiGateway
 ```
+
+The default `local` profile uses development-only database and JWT values. For a production
+profile, set `SPRING_PROFILES_ACTIVE=prod` and provide the required environment variables:
+
+```text
+SPRING_DATASOURCE_URL
+SPRING_DATASOURCE_USERNAME
+SPRING_DATASOURCE_PASSWORD
+JWT_SECRET
+ADMIN_BOOTSTRAP_EMAIL
+ADMIN_BOOTSTRAP_PASSWORD
+CORS_ALLOWED_ORIGINS
+```
+
+Production startup fails when required values are missing. Do not use the local profile or
+development credentials in a live deployment.
 
 ---
 

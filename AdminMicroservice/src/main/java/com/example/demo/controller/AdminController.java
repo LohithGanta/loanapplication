@@ -13,9 +13,14 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.security.Principal;
 import java.util.HashMap;
@@ -23,7 +28,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/admin")
-@CrossOrigin(origins = "*")
 public class AdminController {
 
     private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
@@ -75,13 +79,27 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<?> getAllUsers() {
+    public ResponseEntity<?> getAllUsers(HttpServletRequest request) {
+        String authorization = request.getHeader("Authorization");
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Authorization token is required"));
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", authorization);
+
         try {
-            org.springframework.web.client.RestTemplate restTemplate = new org.springframework.web.client.RestTemplate();
-            Object users = restTemplate.getForObject("http://localhost:8082/api/user/all", Object.class);
-            return ResponseEntity.ok(users);
-        } catch (Exception e) {
-            return ResponseEntity.ok(new java.util.ArrayList<>());
+            RestTemplate restTemplate = new RestTemplate();
+            return restTemplate.exchange(
+                    "http://localhost:8082/api/user/all",
+                    org.springframework.http.HttpMethod.GET,
+                    new HttpEntity<>(headers),
+                    Object.class);
+        } catch (RestClientException e) {
+            logger.error("Unable to retrieve users from user service", e);
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("message", "Unable to retrieve users"));
         }
     }
 
