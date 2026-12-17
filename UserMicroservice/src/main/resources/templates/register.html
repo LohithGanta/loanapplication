@@ -7,76 +7,225 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #eff6f5;
+            color: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
         }
-        .container {
-            background: white; padding: 40px; border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 420px;
+        .auth-shell {
+            display: grid;
+            grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+            width: min(960px, 100%);
+            min-height: 620px;
+            overflow: hidden;
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .16);
         }
-        h2 { text-align: center; color: #333; margin-bottom: 25px; }
+        .brand-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 46px;
+            background: radial-gradient(circle at 20% 10%, rgba(56,239,125,.28), transparent 32%),
+                        linear-gradient(145deg, #0f766e, #0b4f4a);
+            color: #fff;
+        }
+        .brand-mark { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
+        .brand-panel h1 { max-width: 360px; margin-top: 80px; font-size: 38px; line-height: 1.12; }
+        .brand-panel p { max-width: 360px; margin-top: 18px; color: #ccfbf1; line-height: 1.7; }
+        .brand-foot { color: #99f6e4; font-size: 13px; }
+        .container { display: flex; flex-direction: column; justify-content: center; padding: 48px 56px; }
+        .eyebrow { color: #0f766e; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        h2 { margin: 8px 0 10px; color: #0f172a; font-size: 30px; }
+        .subtitle { margin-bottom: 24px; color: #64748b; line-height: 1.5; }
         .form-row { display: flex; gap: 10px; }
         .form-group { margin-bottom: 16px; flex: 1; }
-        label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; font-size: 13px; }
+        label { display: block; margin-bottom: 7px; color: #334155; font-weight: 700; font-size: 13px; }
         input {
-            width: 100%; padding: 11px; border: 1px solid #ddd;
-            border-radius: 5px; font-size: 14px;
+            width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 14px; background: #f8fafc;
         }
-        input:focus { outline: none; border-color: #11998e; }
+        input:focus { outline: none; border-color: #0f766e; background: #fff; box-shadow: 0 0 0 3px rgba(15,118,110,.12); }
+        input.invalid { border-color: #dc2626; background: #fff8f8; }
+        .password-field { position: relative; }
+        .password-field input { padding-right: 48px; }
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            transform: translateY(-50%);
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #64748b;
+            font-size: 18px;
+            line-height: 1;
+        }
+        .password-toggle:hover { background: #e2e8f0; color: #0f766e; }
+        .field-error { min-height: 15px; margin-top: 4px; color: #dc2626; font-size: 12px; }
+        .password-hint { margin-top: 5px; color: #64748b; font-size: 12px; }
         button {
-            width: 100%; padding: 12px; background: #11998e; color: white;
-            border: none; border-radius: 5px; font-size: 16px; cursor: pointer;
+            width: 100%; padding: 13px; background: #0f766e; color: white;
+            border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer;
         }
-        button:hover { background: #0d7a70; }
+        button:hover { background: #115e59; }
         .msg { font-size: 14px; margin-top: 10px; text-align: center; }
         .error { color: #e74c3c; }
         .success { color: #27ae60; }
-        .login-link { text-align: center; margin-top: 15px; font-size: 14px; }
-        .login-link a { color: #11998e; text-decoration: none; }
+        .login-link { text-align: center; margin-top: 22px; color: #64748b; font-size: 14px; }
+        .login-link a { color: #0f766e; font-weight: 700; text-decoration: none; }
+        @media (max-width: 760px) {
+            body { padding: 0; align-items: stretch; }
+            .auth-shell { grid-template-columns: 1fr; min-height: 100vh; border-radius: 0; }
+            .brand-panel { min-height: 220px; padding: 30px; }
+            .brand-panel h1 { margin-top: 42px; font-size: 30px; }
+            .brand-panel p { margin-top: 12px; }
+            .brand-foot { display: none; }
+            .container { padding: 38px 30px; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h2>Create Account</h2>
-        <form id="registerForm">
-            <div class="form-row">
+    <div class="auth-shell">
+        <section class="brand-panel">
+            <div>
+                <div class="brand-mark">LoanDesk</div>
+                <h1>Start your application with confidence.</h1>
+                <p>Create an account to check eligibility and manage every loan request in one secure place.</p>
+            </div>
+            <div class="brand-foot">Borrower portal · Fast and secure registration</div>
+        </section>
+        <main class="container">
+            <span class="eyebrow">Create account</span>
+            <h2>Join LoanDesk</h2>
+            <p class="subtitle">Complete your profile to start your loan journey.</p>
+            <form id="registerForm" novalidate>
+                <div class="form-row">
                 <div class="form-group">
-                    <label>First Name</label>
-                    <input type="text" id="firstName" required>
+                    <label for="firstName">First name</label>
+                    <input type="text" id="firstName" placeholder="First name" required>
+                    <div class="field-error" id="err-firstName"></div>
                 </div>
                 <div class="form-group">
-                    <label>Last Name</label>
-                    <input type="text" id="lastName" required>
+                    <label for="lastName">Last name</label>
+                    <input type="text" id="lastName" placeholder="Last name" required>
+                    <div class="field-error" id="err-lastName"></div>
                 </div>
-            </div>
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="email" required>
-            </div>
-            <div class="form-group">
-                <label>Phone (optional)</label>
-                <input type="text" id="phone">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="password" required minlength="6">
-            </div>
-            <button type="submit">Register</button>
-            <div id="message" class="msg"></div>
-        </form>
-        <div class="login-link">Already have an account? <a href="https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/login">Login</a></div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+                    <div class="field-error" id="err-email"></div>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone <span style="font-weight:400;color:#94a3b8;">(optional)</span></label>
+                    <input type="tel" id="phone" placeholder="Phone number">
+                    <div class="field-error" id="err-phone"></div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="password" placeholder="At least 8 characters" required minlength="8" maxlength="72">
+                        <button type="button" class="password-toggle" id="passwordToggle"
+                                aria-label="Show password" aria-controls="password" aria-pressed="false">👁</button>
+                    </div>
+                    <div class="password-hint">Use 8-72 characters with uppercase, lowercase, and a number.</div>
+                    <div class="field-error" id="err-password"></div>
+                </div>
+                <button type="submit">Create account</button>
+                <div id="message" class="msg"></div>
+            </form>
+            <div class="login-link">Already have an account? <a href="https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/login">Sign in</a></div>
+        </main>
     </div>
 
     <script>
+        const registerRules = {
+            firstName: value => {
+                const trimmed = value.trim();
+                if (!trimmed) return 'First name is required';
+                if (!/^[\p{L}][\p{L} .'-]{1,49}$/u.test(trimmed)) return 'Use 2-50 letters, spaces, apostrophes, periods, or hyphens';
+                return '';
+            },
+            lastName: value => {
+                const trimmed = value.trim();
+                if (!trimmed) return 'Last name is required';
+                if (!/^[\p{L}][\p{L} .'-]{1,49}$/u.test(trimmed)) return 'Use 2-50 letters, spaces, apostrophes, periods, or hyphens';
+                return '';
+            },
+            email: value => {
+                const trimmed = value.trim();
+                if (!trimmed) return 'Email is required';
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return 'Enter a valid email address';
+                return '';
+            },
+            phone: value => {
+                const trimmed = value.trim();
+                if (!trimmed) return '';
+                if (!/^(\+)?[0-9]{10,15}$/.test(trimmed)) return 'Phone must contain 10-15 digits and may start with +';
+                return '';
+            },
+            password: value => {
+                if (!value) return 'Password is required';
+                if (value.length < 8 || value.length > 72) return 'Password must be 8-72 characters';
+                if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(value)) {
+                    return 'Password must include uppercase, lowercase, and a number';
+                }
+                return '';
+            }
+        };
+
+        function setFieldError(fieldId, message) {
+            const input = document.getElementById(fieldId);
+            const error = document.getElementById('err-' + fieldId);
+            input.classList.toggle('invalid', Boolean(message));
+            input.setAttribute('aria-invalid', String(Boolean(message)));
+            error.textContent = message;
+        }
+
+        function validateRegisterField(fieldId) {
+            const message = registerRules[fieldId](document.getElementById(fieldId).value);
+            setFieldError(fieldId, message);
+            return !message;
+        }
+
+        Object.keys(registerRules).forEach(fieldId => {
+            document.getElementById(fieldId).addEventListener('input', () => validateRegisterField(fieldId));
+            document.getElementById(fieldId).addEventListener('blur', () => validateRegisterField(fieldId));
+        });
+
+        document.getElementById('passwordToggle').addEventListener('click', () => {
+            const password = document.getElementById('password');
+            const toggle = document.getElementById('passwordToggle');
+            const showing = password.type === 'text';
+            password.type = showing ? 'password' : 'text';
+            toggle.textContent = showing ? '👁' : '🙈';
+            toggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+            toggle.setAttribute('aria-pressed', String(!showing));
+        });
+
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const messageDiv = document.getElementById('message');
+            const valid = Object.keys(registerRules).every(validateRegisterField);
+            if (!valid) {
+                messageDiv.className = 'msg error';
+                messageDiv.textContent = 'Please correct the highlighted fields.';
+                return;
+            }
             const body = {
-                firstName: document.getElementById('firstName').value,
-                lastName: document.getElementById('lastName').value,
-                email: document.getElementById('email').value,
-                phone: document.getElementById('phone').value,
+                firstName: document.getElementById('firstName').value.trim(),
+                lastName: document.getElementById('lastName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
                 password: document.getElementById('password').value
             };
             try {
@@ -93,6 +242,9 @@
                 } else {
                     messageDiv.className = 'msg error';
                     messageDiv.textContent = data.message || 'Registration failed';
+                    if (data.errors) {
+                        Object.entries(data.errors).forEach(([field, error]) => setFieldError(field, error));
+                    }
                 }
             } catch (err) {
                 messageDiv.className = 'msg error';

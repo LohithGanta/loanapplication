@@ -7,53 +7,133 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #eff6f5;
+            color: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
         }
-        .container {
-            background: white; padding: 40px; border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 400px;
+        .auth-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            width: min(920px, 100%);
+            min-height: 560px;
+            overflow: hidden;
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
         }
-        h2 { text-align: center; color: #333; margin-bottom: 30px; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; font-size: 13px; }
+        .brand-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 46px;
+            background: radial-gradient(circle at 20% 10%, rgba(56,239,125,.28), transparent 32%),
+                        linear-gradient(145deg, #0f766e, #0b4f4a);
+            color: #fff;
+        }
+        .brand-mark { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
+        .brand-panel h1 { max-width: 360px; margin-top: 80px; font-size: 38px; line-height: 1.12; }
+        .brand-panel p { max-width: 360px; margin-top: 18px; color: #ccfbf1; line-height: 1.7; }
+        .brand-foot { color: #99f6e4; font-size: 13px; }
+        .container { display: flex; flex-direction: column; justify-content: center; padding: 56px; }
+        .eyebrow { color: #0f766e; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        h2 { margin: 8px 0 10px; color: #0f172a; font-size: 30px; }
+        .subtitle { margin-bottom: 30px; color: #64748b; line-height: 1.5; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 7px; color: #334155; font-weight: 700; font-size: 13px; }
         input {
-            width: 100%; padding: 12px; border: 1px solid #ddd;
-            border-radius: 5px; font-size: 14px;
+            width: 100%; padding: 13px 14px; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 14px; background: #f8fafc;
         }
-        input:focus { outline: none; border-color: #11998e; }
+        input:focus { outline: none; border-color: #0f766e; background: #fff; box-shadow: 0 0 0 3px rgba(15,118,110,.12); }
+        .password-field { position: relative; }
+        .password-field input { padding-right: 48px; }
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            transform: translateY(-50%);
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #64748b;
+            font-size: 18px;
+            line-height: 1;
+        }
+        .password-toggle:hover { background: #e2e8f0; color: #0f766e; }
         button {
-            width: 100%; padding: 12px; background: #11998e; color: white;
-            border: none; border-radius: 5px; font-size: 16px; cursor: pointer;
+            width: 100%; padding: 13px; background: #0f766e; color: white;
+            border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer;
         }
-        button:hover { background: #0d7a70; }
+        button:hover { background: #115e59; }
         .msg { font-size: 14px; margin-top: 10px; text-align: center; }
         .error { color: #e74c3c; }
         .success { color: #27ae60; }
-        .register-link { text-align: center; margin-top: 15px; font-size: 14px; }
-        .register-link a { color: #11998e; text-decoration: none; }
+        .register-link { text-align: center; margin-top: 22px; color: #64748b; font-size: 14px; }
+        .register-link a { color: #0f766e; font-weight: 700; text-decoration: none; }
+        @media (max-width: 760px) {
+            body { padding: 0; align-items: stretch; }
+            .auth-shell { grid-template-columns: 1fr; min-height: 100vh; border-radius: 0; }
+            .brand-panel { min-height: 220px; padding: 30px; }
+            .brand-panel h1 { margin-top: 42px; font-size: 30px; }
+            .brand-panel p { margin-top: 12px; }
+            .brand-foot { display: none; }
+            .container { padding: 38px 30px; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h2>User Login</h2>
-        <form id="loginForm">
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="email" required>
+    <div class="auth-shell">
+        <section class="brand-panel">
+            <div>
+                <div class="brand-mark">LoanDesk</div>
+                <h1>Your loan journey, simplified.</h1>
+                <p>Check eligibility, submit applications, and follow every decision from one secure workspace.</p>
             </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="password" required>
-            </div>
-            <button type="submit">Login</button>
-            <div id="message" class="msg"></div>
-        </form>
-        <div class="register-link">Don't have an account? <a href="https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/register">Register</a></div>
+            <div class="brand-foot">Borrower portal · Secure account access</div>
+        </section>
+        <main class="container">
+            <span class="eyebrow">Welcome back</span>
+            <h2>Sign in to your account</h2>
+            <p class="subtitle">Enter your details to continue to your borrower dashboard.</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle" id="passwordToggle"
+                                aria-label="Show password" aria-controls="password" aria-pressed="false">👁</button>
+                    </div>
+                </div>
+                <button type="submit">Sign in</button>
+                <div id="message" class="msg"></div>
+            </form>
+            <div class="register-link">New to LoanDesk? <a href="https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/register">Create an account</a></div>
+        </main>
     </div>
 
     <script>
+        document.getElementById('passwordToggle').addEventListener('click', () => {
+            const password = document.getElementById('password');
+            const toggle = document.getElementById('passwordToggle');
+            const showing = password.type === 'text';
+            password.type = showing ? 'password' : 'text';
+            toggle.textContent = showing ? '👁' : '🙈';
+            toggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+            toggle.setAttribute('aria-pressed', String(!showing));
+        });
+
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const messageDiv = document.getElementById('message');

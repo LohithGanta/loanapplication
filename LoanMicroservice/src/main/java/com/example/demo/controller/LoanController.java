@@ -9,6 +9,7 @@ import com.example.demo.repository.LoanRepository;
 import com.example.demo.service.EMICalculatorService;
 import com.example.demo.service.FinancialHealthScoreService;
 import com.example.demo.service.LoanEligibilityService;
+import com.example.demo.service.NotificationClient;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -30,17 +31,20 @@ public class LoanController {
     private final FinancialHealthScoreService healthScoreService;
     private final LoanRepository loanRepository;
     private final LoanDecisionAuditRepository decisionAuditRepository;
+    private final NotificationClient notificationClient;
 
     public LoanController(LoanEligibilityService eligibilityService,
                          EMICalculatorService emiCalculatorService,
                          FinancialHealthScoreService healthScoreService,
                          LoanRepository loanRepository,
-                         LoanDecisionAuditRepository decisionAuditRepository) {
+                         LoanDecisionAuditRepository decisionAuditRepository,
+                         NotificationClient notificationClient) {
         this.eligibilityService = eligibilityService;
         this.emiCalculatorService = emiCalculatorService;
         this.healthScoreService = healthScoreService;
         this.loanRepository = loanRepository;
         this.decisionAuditRepository = decisionAuditRepository;
+        this.notificationClient = notificationClient;
     }
     @PostMapping("/check-eligibility")
     public ResponseEntity<LoanResponseDTO> checkLoanEligibility(@RequestBody LoanRequestDTO request) {
@@ -57,7 +61,9 @@ public class LoanController {
         Loan loan = createLoan(request, assessment);
         loan.setBorrowerEmail(authentication.getName());
         loan.setAdminStatus("PENDING_REVIEW");
-        return ResponseEntity.status(HttpStatus.CREATED).body(loanRepository.save(loan));
+        Loan savedLoan = loanRepository.save(loan);
+        notificationClient.notifySubmitted(savedLoan);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedLoan);
     }
 
     @PutMapping("/{id}/decision")
@@ -96,6 +102,7 @@ public class LoanController {
         audit.setReviewedBy(authentication.getName());
         audit.setReviewedAt(reviewedAt);
         decisionAuditRepository.save(audit);
+        notificationClient.notifyDecision(savedLoan);
         return ResponseEntity.ok(savedLoan);
     }
 

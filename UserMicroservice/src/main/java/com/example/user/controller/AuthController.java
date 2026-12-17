@@ -6,14 +6,18 @@ import com.example.user.dto.RegisterRequest;
 import com.example.user.entity.User;
 import com.example.user.service.JwtService;
 import com.example.user.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -30,19 +34,32 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
         try {
             User user = new User();
-            user.setFirstName(request.getFirstName());
-            user.setLastName(request.getLastName());
-            user.setEmail(request.getEmail());
+            user.setFirstName(request.getFirstName().trim());
+            user.setLastName(request.getLastName().trim());
+            user.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
             user.setPassword(request.getPassword());
-            user.setPhone(request.getPhone());
+            String phone = request.getPhone() == null ? "" : request.getPhone().trim();
+            user.setPhone(phone.isEmpty() ? null : phone);
             userService.registerUser(user);
             return ResponseEntity.ok(Map.of("message", "Registration successful"));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> handleValidation(MethodArgumentNotValidException exception) {
+        Map<String, String> errors = exception.getBindingResult().getFieldErrors().stream()
+                .collect(Collectors.toMap(
+                        error -> error.getField(),
+                        error -> error.getDefaultMessage(),
+                        (first, second) -> first));
+        return ResponseEntity.badRequest().body(Map.of(
+                "message", "Please correct the highlighted fields",
+                "errors", errors));
     }
 
     @PostMapping("/login")

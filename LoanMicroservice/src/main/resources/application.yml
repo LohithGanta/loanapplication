@@ -26,3 +26,10 @@ eureka:
 
 jwt:
   secret: ${JWT_SECRET}
+
+user:
+  service:
+    base-url: ${USER_SERVICE_BASE_URL:http://localhost:8082}
+
+notification:
+  internal-secret: ${INTERNAL_NOTIFICATION_SECRET:local-dev-notification-secret}

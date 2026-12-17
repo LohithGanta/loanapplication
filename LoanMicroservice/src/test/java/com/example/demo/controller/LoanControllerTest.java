@@ -8,6 +8,7 @@ import com.example.demo.repository.LoanRepository;
 import com.example.demo.service.EMICalculatorService;
 import com.example.demo.service.FinancialHealthScoreService;
 import com.example.demo.service.LoanEligibilityService;
+import com.example.demo.service.NotificationClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -43,6 +44,8 @@ class LoanControllerTest {
     private LoanRepository loanRepository;
     @Mock
     private LoanDecisionAuditRepository decisionAuditRepository;
+    @Mock
+    private NotificationClient notificationClient;
 
     @InjectMocks
     private LoanController controller;

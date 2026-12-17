@@ -15,6 +15,9 @@
             flex-direction: column;
         }
         .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
             background: linear-gradient(135deg, #11998e, #24b47e);
             padding: 15px 30px;
             display: flex;
@@ -31,6 +34,9 @@
             border-radius: 20px;
         }
         .user-subbar {
+            position: sticky;
+            top: 54px;
+            z-index: 29;
             background: #ffffff;
             border-bottom: 1px solid #e2e8f0;
             padding: 10px 30px;
@@ -40,6 +46,66 @@
             gap: 15px;
         }
         .profile-menu { position: relative; }
+        .notification-bell {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            border: 1px solid #e2e8f0;
+            border-radius: 50%;
+            background: #fff;
+            color: #334155;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .notification-bell:hover { background: #f8fafc; }
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 9px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 18px;
+            text-align: center;
+        }
+        .notification-badge[hidden] { display: none; }
+        .toast {
+            position: fixed;
+            top: 120px;
+            right: 24px;
+            z-index: 60;
+            max-width: 360px;
+            padding: 14px 18px;
+            border-left: 4px solid #11998e;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 12px 30px rgba(15,23,42,.18);
+            color: #0f172a;
+            font-size: 14px;
+            animation: toast-in .25s ease-out;
+        }
+        .toast[hidden] { display: none; }
+        @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+        .notification-list { display: grid; gap: 10px; }
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .notification-item.unread { border-left: 4px solid #11998e; background: #f0fdfa; }
+        .notification-item strong { display: block; margin-bottom: 4px; color: #0f172a; }
+        .notification-item p { color: #475569; font-size: 13px; line-height: 1.5; }
+        .notification-item time { color: #94a3b8; font-size: 11px; white-space: nowrap; }
+        .notification-actions { display: flex; justify-content: flex-end; margin-bottom: 14px; }
         .profile-toggle {
             display: flex;
             align-items: center;
@@ -110,10 +176,10 @@
         .layout-body { display: flex; flex: 1; align-items: flex-start; }
         .sidebar {
             position: sticky;
-            top: 0;
+            top: 120px;
             align-self: flex-start;
             width: 245px;
-            height: 100vh;
+            height: calc(100vh - 120px);
             overflow-y: auto;
             background: #132a2e;
             color: #e2e8f0;
@@ -157,7 +223,16 @@
             padding: 18px 20px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             border-left: 4px solid #11998e;
+            border-top: 0;
+            border-right: 0;
+            border-bottom: 0;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
         }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15,23,42,.12); }
+        .kpi-card:focus-visible { outline: 3px solid rgba(17,153,142,.35); outline-offset: 2px; }
         .kpi-card .kpi-label { font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase; }
         .kpi-card .kpi-val { font-size: 24px; font-weight: 700; color: #0f172a; margin-top: 6px; }
         .kpi-card .kpi-sub { font-size: 12px; color: #11998e; margin-top: 4px; }
@@ -289,6 +364,27 @@
             font-size: 13px;
             color: #64748b;
         }
+        .filter-toolbar {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 18px;
+            padding: 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .filter-field { display: grid; gap: 5px; }
+        .filter-field label { margin: 0; font-size: 12px; }
+        .filter-field select, .filter-field input {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+            font-size: 13px;
+        }
+        .filter-count { color: #64748b; font-size: 12px; }
         .page-controls { display: flex; align-items: center; gap: 8px; }
         .page-btn {
             background: #ffffff;
@@ -311,6 +407,7 @@
             .layout-body { display: block; }
             .sidebar {
                 z-index: 10;
+                top: 120px;
                 display: flex;
                 width: 100%;
                 height: auto;
@@ -327,6 +424,8 @@
             .form-grid, .result-grid, .btn-row { grid-template-columns: 1fr; }
             .card { padding: 18px; }
             .card-header, .pagination-bar { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+            .filter-toolbar { grid-template-columns: 1fr 1fr; }
+            .filter-toolbar .secondary-btn { width: 100%; }
             .profile-row .p-key { width: 135px; flex-shrink: 0; }
         }
     </style>
@@ -338,6 +437,11 @@
     </div>
 
     <div class="user-subbar">
+        <button type="button" class="notification-bell" onclick="openTab('notifications')"
+                aria-label="Open notifications" title="Notifications">
+            🔔
+            <span class="notification-badge" id="notificationBadge" hidden>0</span>
+        </button>
         <div class="profile-menu" id="profileMenu">
             <button type="button" class="profile-toggle" id="profileToggle"
                     aria-expanded="false" aria-controls="profileDropdown">
@@ -366,32 +470,33 @@
             <button class="side-tab" data-tab="eligibility" onclick="openTab('eligibility')">📝 Check Loan Eligibility</button>
             <button class="side-tab" data-tab="applications" onclick="openTab('applications')">📂 My Applications</button>
             <button class="side-tab" data-tab="calculator" onclick="openTab('calculator')">🧮 EMI Calculator</button>
+            <button class="side-tab" data-tab="notifications" onclick="openTab('notifications')">🔔 Notifications</button>
             <button class="side-tab" data-tab="profile" onclick="openTab('profile')">👤 My Profile</button>
         </aside>
 
         <main class="main-content">
             <section id="panel-overview" class="tab-panel active">
                 <div class="kpi-grid">
-                    <div class="kpi-card">
+                    <button type="button" class="kpi-card" onclick="openApplications('all')" aria-label="View all loan applications">
                         <div class="kpi-label">Total Applications</div>
                         <div class="kpi-val" id="kpiTotal">0</div>
                         <div class="kpi-sub">Submitted requests</div>
-                    </div>
-                    <div class="kpi-card">
+                    </button>
+                    <button type="button" class="kpi-card" onclick="openApplications('APPROVED')" aria-label="View approved loan applications">
                         <div class="kpi-label">Admin Approved</div>
                         <div class="kpi-val" id="kpiApproved">0</div>
                         <div class="kpi-sub">Applications approved after review</div>
-                    </div>
-                    <div class="kpi-card">
+                    </button>
+                    <button type="button" class="kpi-card" onclick="openTab('eligibility')" aria-label="Check loan eligibility">
                         <div class="kpi-label">Health Score</div>
                         <div class="kpi-val" id="kpiScore">—</div>
                         <div class="kpi-sub" id="kpiClass">No check yet</div>
-                    </div>
-                    <div class="kpi-card">
+                    </button>
+                    <button type="button" class="kpi-card" onclick="openTab('calculator')" aria-label="Open EMI calculator">
                         <div class="kpi-label">Approved Monthly EMI</div>
                         <div class="kpi-val" id="kpiEMI">₹0</div>
                         <div class="kpi-sub">Latest approved loan</div>
-                    </div>
+                    </button>
                 </div>
                 <div class="card">
                     <div class="card-header">
@@ -521,7 +626,50 @@
                         <h2>My Loan Applications & Status</h2>
                         <button class="secondary-btn" onclick="loadLoanHistory()">↻ Refresh</button>
                     </div>
+                    <div class="filter-toolbar" aria-label="Application filters">
+                        <div class="filter-field">
+                            <label for="applicationYearFilter">Application year</label>
+                            <select id="applicationYearFilter" onchange="applyApplicationFilters()">
+                                <option value="all">All years</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="applicationStatusFilter">Admin status</label>
+                            <select id="applicationStatusFilter" onchange="applyApplicationFilters()">
+                                <option value="all">All statuses</option>
+                                <option value="PENDING_REVIEW">Pending review</option>
+                                <option value="APPROVED">Approved</option>
+                                <option value="REJECTED">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="applicationSortFilter">Sort by date</label>
+                            <select id="applicationSortFilter" onchange="applyApplicationFilters()">
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="applicationSearch">Search reference</label>
+                            <input type="search" id="applicationSearch" placeholder="e.g. LOAN-..." oninput="applyApplicationFilters()">
+                        </div>
+                        <button type="button" class="secondary-btn" onclick="clearApplicationFilters()">Clear filters</button>
+                    </div>
+                    <div id="applicationFilterCount" class="filter-count"></div>
                     <div id="fullHistoryBox"><div class="empty-state">Loading your loan applications...</div></div>
+                </div>
+            </section>
+
+            <section id="panel-notifications" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Notifications</h2>
+                        <span class="required-legend">Application updates are saved on this device</span>
+                    </div>
+                    <div class="notification-actions">
+                        <button type="button" class="secondary-btn" onclick="markAllNotificationsRead()">Mark all as read</button>
+                    </div>
+                    <div id="notificationList" class="notification-list"></div>
                 </div>
             </section>
 
@@ -563,6 +711,7 @@
             </section>
         </main>
     </div>
+    <div id="notificationToast" class="toast" role="status" aria-live="polite" hidden></div>
 
     <script>
         const LOAN_API = '/api/loan';
@@ -572,6 +721,7 @@
         const fullName = (firstName + ' ' + lastName).trim() || 'Borrower';
 
         let allSortedLoans = [];
+        let filteredLoans = [];
         let overviewPage = 1;
         const OVERVIEW_PAGE_SIZE = 3;
         let fullPage = 1;
@@ -596,7 +746,9 @@
             window.location.href = 'https://bug-free-guide-pj7rjqvqq55vfjvv-8082.app.github.dev/login';
         }
 
-        const dashboardTabs = new Set(['overview', 'eligibility', 'applications', 'calculator', 'profile']);
+        const dashboardTabs = new Set(['overview', 'eligibility', 'applications', 'calculator', 'notifications', 'profile']);
+        let notifications = [];
+        let toastTimer;
 
         function openTab(tabName, updateUrl = true) {
             if (!dashboardTabs.has(tabName)) return;
@@ -610,12 +762,129 @@
             if (updateUrl && window.location.hash !== `#${tabName}`) {
                 window.history.pushState({ dashboardTab: tabName }, '', `#${tabName}`);
             }
+            if (tabName === 'notifications') markAllNotificationsRead();
+        }
+
+        function openApplications(status = 'all') {
+            openTab('applications');
+            document.getElementById('applicationYearFilter').value = 'all';
+            document.getElementById('applicationStatusFilter').value = status;
+            document.getElementById('applicationSortFilter').value = 'newest';
+            document.getElementById('applicationSearch').value = '';
+            applyApplicationFilters();
         }
 
         function openTabFromUrl() {
             const tabName = window.location.hash.slice(1);
             openTab(dashboardTabs.has(tabName) ? tabName : 'overview', false);
         }
+
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/api/notifications', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('userToken') }
+                });
+                if (!response.ok) throw new Error('Unable to load notifications');
+                const data = await response.json();
+                notifications = data.notifications || [];
+                renderNotifications();
+            } catch (error) {
+                document.getElementById('notificationList').innerHTML =
+                    '<div class="error-msg">Unable to load notifications. Please refresh.</div>';
+            }
+        }
+
+        function showNotificationToast(message) {
+            const toast = document.getElementById('notificationToast');
+            toast.textContent = message;
+            toast.hidden = false;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.hidden = true; }, 4200);
+        }
+
+        function renderNotifications() {
+            const unread = notifications.filter(item => !item.read).length;
+            const badge = document.getElementById('notificationBadge');
+            badge.textContent = unread > 99 ? '99+' : unread;
+            badge.hidden = unread === 0;
+
+            const list = document.getElementById('notificationList');
+            if (notifications.length === 0) {
+                list.innerHTML = '<div class="empty-state">No notifications yet. Submission and status updates will appear here.</div>';
+                return;
+            }
+            list.innerHTML = notifications.map(item => `
+                <article class="notification-item ${item.read ? '' : 'unread'}">
+                    <div>
+                        <strong>${escapeHtml(item.title)}</strong>
+                        <p>${escapeHtml(item.message)}</p>
+                    </div>
+                    <time datetime="${escapeHtml(item.createdAt)}">${new Date(item.createdAt).toLocaleString('en-IN')}</time>
+                </article>
+            `).join('');
+        }
+
+        async function markAllNotificationsRead() {
+            try {
+                const response = await fetch('/api/notifications/read-all', {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('userToken') }
+                });
+                if (!response.ok) throw new Error('Unable to mark notifications read');
+                notifications.forEach(item => { item.read = true; });
+                renderNotifications();
+            } catch (error) {
+                showNotificationToast('Unable to update notifications. Please try again.');
+            }
+        }
+
+        async function connectNotificationStream() {
+            try {
+                const response = await fetch('/api/notifications/stream', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('userToken') }
+                });
+                if (!response.ok || !response.body) throw new Error('Notification stream unavailable');
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const blocks = buffer.split(/\r?\n\r?\n/);
+                    buffer = blocks.pop() || '';
+                    blocks.forEach(processNotificationEvent);
+                }
+                setTimeout(connectNotificationStream, 5000);
+            } catch (error) {
+                setTimeout(connectNotificationStream, 5000);
+            }
+        }
+
+        function processNotificationEvent(block) {
+            let eventName = '';
+            let data = '';
+            block.split(/\r?\n/).forEach(line => {
+                if (line.startsWith('event:')) eventName = line.slice(6).trim();
+                if (line.startsWith('data:')) data += line.slice(5).trim();
+            });
+            if (eventName !== 'notification' || !data) return;
+
+            try {
+                const notification = JSON.parse(data);
+                notifications.unshift(notification);
+                notifications = notifications.slice(0, 50);
+                renderNotifications();
+                showNotificationToast(notification.message);
+                if (notification.applicationStatus) loadLoanHistory();
+            } catch (error) {
+                showNotificationToast('A notification was received but could not be displayed.');
+            }
+        }
+
+        loadNotifications();
+        connectNotificationStream();
 
         window.addEventListener('popstate', openTabFromUrl);
         window.addEventListener('hashchange', openTabFromUrl);
@@ -900,9 +1169,13 @@
                 }
                 const savedData = await response.json();
                 showResult(lastCheckedResult, true, savedData);
+                showNotificationToast(
+                    `${getApplicationReference(savedData)} was submitted successfully and is pending admin review.`
+                );
                 lastCheckedPayload = null;
                 lastCheckedResult = null;
                 await loadLoanHistory();
+                await loadNotifications();
             } catch (err) {
                 document.getElementById('formError').textContent =
                     err.message || 'Unable to submit your loan application.';
@@ -956,6 +1229,11 @@
             const endIdx = Math.min(startIdx + pageSize, totalItems);
             const pageItems = loansList.slice(startIdx, endIdx);
 
+            if (totalItems === 0) {
+                container.innerHTML = '<div class="empty-state">No applications match the selected filters.</div>';
+                return;
+            }
+
             const rows = pageItems.map(loan => {
                 const dateStr = loan.appliedAt ? new Date(loan.appliedAt).toLocaleDateString('en-IN') : 'Recent';
                 const eligibilityStatus = loan.eligibilityStatus || '—';
@@ -1007,7 +1285,52 @@
 
         function changeFullPage(newPage) {
             fullPage = newPage;
-            renderPaginatedTable('fullHistoryBox', allSortedLoans, fullPage, FULL_PAGE_SIZE, 'changeFullPage');
+            renderPaginatedTable('fullHistoryBox', filteredLoans, fullPage, FULL_PAGE_SIZE, 'changeFullPage');
+        }
+
+        function populateApplicationYears(loans) {
+            const yearFilter = document.getElementById('applicationYearFilter');
+            const selectedYear = yearFilter.value;
+            const years = [...new Set(loans
+                .map(loan => loan.appliedAt ? new Date(loan.appliedAt).getFullYear() : null)
+                .filter(Boolean))]
+                .sort((a, b) => b - a);
+
+            yearFilter.innerHTML = '<option value="all">All years</option>' +
+                years.map(year => `<option value="${year}">${year}</option>`).join('');
+            yearFilter.value = years.includes(Number(selectedYear)) ? selectedYear : 'all';
+        }
+
+        function applyApplicationFilters() {
+            const year = document.getElementById('applicationYearFilter').value;
+            const status = document.getElementById('applicationStatusFilter').value;
+            const sort = document.getElementById('applicationSortFilter').value;
+            const search = document.getElementById('applicationSearch').value.trim().toLowerCase();
+
+            filteredLoans = allSortedLoans.filter(loan => {
+                const loanYear = loan.appliedAt ? new Date(loan.appliedAt).getFullYear().toString() : '';
+                const reference = getApplicationReference(loan).toLowerCase();
+                const matchesYear = year === 'all' || loanYear === year;
+                const matchesStatus = status === 'all' || (loan.adminStatus || 'PENDING_REVIEW') === status;
+                const matchesSearch = !search || reference.includes(search);
+                return matchesYear && matchesStatus && matchesSearch;
+            }).sort((a, b) => {
+                const dateDifference = new Date(b.appliedAt || 0) - new Date(a.appliedAt || 0);
+                return sort === 'oldest' ? -dateDifference : dateDifference;
+            });
+
+            fullPage = 1;
+            document.getElementById('applicationFilterCount').textContent =
+                `${filteredLoans.length} of ${allSortedLoans.length} applications shown`;
+            renderPaginatedTable('fullHistoryBox', filteredLoans, fullPage, FULL_PAGE_SIZE, 'changeFullPage');
+        }
+
+        function clearApplicationFilters() {
+            document.getElementById('applicationYearFilter').value = 'all';
+            document.getElementById('applicationStatusFilter').value = 'all';
+            document.getElementById('applicationSortFilter').value = 'newest';
+            document.getElementById('applicationSearch').value = '';
+            applyApplicationFilters();
         }
 
         async function loadLoanHistory() {
@@ -1040,10 +1363,11 @@
                     return;
                 }
 
-                allSortedLoans = loans.slice().sort((a, b) => a.id - b.id);
-                const latest = allSortedLoans[allSortedLoans.length - 1];
+                allSortedLoans = loans.slice().sort((a, b) =>
+                    new Date(b.appliedAt || 0) - new Date(a.appliedAt || 0) || b.id - a.id);
+                const latest = allSortedLoans[0];
                 const approvedLoans = allSortedLoans.filter(loan => loan.adminStatus === 'APPROVED');
-                const latestApproved = approvedLoans.length > 0 ? approvedLoans[approvedLoans.length - 1] : null;
+                const latestApproved = approvedLoans.length > 0 ? approvedLoans[0] : null;
                 const totalApprovedEMI = approvedLoans.reduce((sum, l) => sum + (l.monthlyEMI || 0), 0);
 
                 document.getElementById('kpiTotal').textContent = allSortedLoans.length;
@@ -1056,8 +1380,9 @@
 
                 overviewPage = 1;
                 fullPage = 1;
+                populateApplicationYears(allSortedLoans);
+                applyApplicationFilters();
                 renderPaginatedTable('overviewHistoryBox', allSortedLoans, overviewPage, OVERVIEW_PAGE_SIZE, 'changeOverviewPage');
-                renderPaginatedTable('fullHistoryBox', allSortedLoans, fullPage, FULL_PAGE_SIZE, 'changeFullPage');
             } catch (err) {
                 const errHtml = '<div class="error-msg">Unable to load applications from LoanMicroservice (8084).</div>';
                 fullBox.innerHTML = errHtml;

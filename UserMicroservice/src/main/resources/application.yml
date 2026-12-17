@@ -27,3 +27,6 @@ eureka:
 jwt:
   secret: ${JWT_SECRET}
   expiration: 900000
+
+notification:
+  internal-secret: ${INTERNAL_NOTIFICATION_SECRET:local-dev-notification-secret}

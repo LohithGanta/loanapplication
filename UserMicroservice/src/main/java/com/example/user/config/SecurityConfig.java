@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/user/all").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/loan/check-eligibility").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/loan/calculate-emi").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/notifications/internal/events").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/loan/apply").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/loan/history").authenticated()
                 .requestMatchers("/", "/register", "/login", "/dashboard", "/error", "/favicon.ico", "/static/**", "/css/**", "/js/**", "/images/**").permitAll()
