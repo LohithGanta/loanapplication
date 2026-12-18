@@ -29,7 +29,8 @@ public class AdminJwtAuthenticationFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
         return !("PUT".equals(request.getMethod()) && path.matches("/api/loan/\\d+/decision"))
-                && !("GET".equals(request.getMethod()) && path.equals("/api/loan/all"));
+                && !("GET".equals(request.getMethod()) && path.equals("/api/loan/all"))
+                && !("GET".equals(request.getMethod()) && path.matches("/api/loan/\\d+/audit"));
     }
 
     @Override

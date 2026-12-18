@@ -24,8 +24,11 @@ public class LoanEligibilityService {
         return (savings / monthlyIncome) * 100;
     }
 
-    public String checkEligibility(double foir, double emergencyFundMonths, boolean stableJob, double savingsRatio) {
-        if (foir <= 40 && emergencyFundMonths >= 3 && stableJob) {
+    public String checkEligibility(double foir, double emergencyFundMonths, boolean stableJob,
+                                   double savingsRatio, double netIncome) {
+        if (netIncome <= 0 || emergencyFundMonths <= 0) {
+            return "REJECTED";
+        } else if (foir <= 40 && emergencyFundMonths >= 3 && stableJob) {
             return "APPROVED";
         } else if (foir > 40 && foir <= 50 && savingsRatio >= 10) {
             return "CONDITIONAL_APPROVAL";
@@ -34,7 +37,11 @@ public class LoanEligibilityService {
         }
     }
 
-    public String getRiskLevel(double foir) {
+    public String getRiskLevel(double foir, double netIncome,
+                               double emergencyFundMonths, double recommendedLoanAmount) {
+        if (netIncome <= 0 || emergencyFundMonths <= 0 || recommendedLoanAmount <= 0) {
+            return "INELIGIBLE";
+        }
         if (foir < 40) return "SAFE";
         if (foir <= 50) return "MODERATE";
         return "RISKY";

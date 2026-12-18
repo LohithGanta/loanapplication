@@ -159,11 +159,9 @@ public class LoanController {
         double savingsRatio = eligibilityService.calculateSavingsRatio(request.getSavings(), request.getMonthlyIncome());
         response.setSavingsRatio(savingsRatio);
 
-        String eligibility = eligibilityService.checkEligibility(foir, emergencyFundMonths, request.isStableJob(), savingsRatio);
+        String eligibility = eligibilityService.checkEligibility(
+                foir, emergencyFundMonths, request.isStableJob(), savingsRatio, netIncome);
         response.setEligibilityStatus(eligibility);
-
-        String riskLevel = eligibilityService.getRiskLevel(foir);
-        response.setRiskLevel(riskLevel);
 
         int score = healthScoreService.calculateScore(savingsRatio, foir, emergencyFundMonths, request.isStableJob());
         response.setFinancialHealthScore(score);
@@ -173,7 +171,78 @@ public class LoanController {
 
         String recommendations = healthScoreService.getRecommendations(score, savingsRatio, foir, emergencyFundMonths);
         response.setRecommendations(recommendations);
+        populateScenarios(request, response);
+        response.setRiskLevel(eligibilityService.getRiskLevel(
+                foir, netIncome, emergencyFundMonths, response.getRecommendedLoanAmount()));
         return response;
+    }
+
+    private void populateScenarios(LoanRequestDTO request, LoanResponseDTO response) {
+        double safeFOIR = 30;
+        double balancedFOIR = 40;
+        double riskyFOIR = 50;
+        setScenario(request, response, safeFOIR, "safe");
+        setScenario(request, response, balancedFOIR, "balanced");
+        setScenario(request, response, riskyFOIR, "risky");
+
+        double recommended = response.getSafeScenarioLoanAmount();
+        String systemRecommendation;
+        if (response.getNetIncome() <= 0 || response.getEmergencyFundMonths() <= 0) {
+            recommended = 0;
+            StringBuilder reasons = new StringBuilder("Not eligible");
+            if (response.getNetIncome() <= 0) {
+                reasons.append(": Net monthly income is INR ")
+                        .append(Math.round(response.getNetIncome()))
+                        .append(" or negative");
+            }
+            if (response.getEmergencyFundMonths() <= 0) {
+                if (response.getNetIncome() <= 0) {
+                    reasons.append(" / savings runway is 0.0 months");
+                } else {
+                    reasons.append(": Savings runway is 0.0 months");
+                }
+            }
+            systemRecommendation = reasons.toString();
+        } else if ("APPROVED".equals(response.getEligibilityStatus())) {
+            systemRecommendation = "APPROVE - profile meets the safe affordability threshold";
+        } else if ("CONDITIONAL_APPROVAL".equals(response.getEligibilityStatus())) {
+            recommended = response.getBalancedScenarioLoanAmount();
+            systemRecommendation = "CONDITIONAL APPROVAL - verify evidence and consider a lower amount";
+        } else {
+            recommended = 0;
+            systemRecommendation =
+                    "Not eligible: Requested EMI exceeds the safe affordability threshold";
+        }
+        response.setRecommendedLoanAmount(recommended);
+        response.setSystemRecommendation(systemRecommendation);
+    }
+
+    private void setScenario(LoanRequestDTO request, LoanResponseDTO response,
+                             double targetFOIR, String scenario) {
+        double availableEMI = Math.max(0,
+                (targetFOIR / 100 * request.getMonthlyIncome()) - request.getExistingEMI());
+        double principal = emiCalculatorService.calculatePrincipalForEMI(
+                availableEMI, request.getInterestRate(), request.getTenureMonths());
+        double emi = emiCalculatorService.calculateEMI(
+                principal, request.getInterestRate(), request.getTenureMonths());
+        double foir = eligibilityService.calculateFOIR(
+                request.getMonthlyIncome(), request.getExistingEMI(), emi);
+        switch (scenario) {
+            case "safe":
+                response.setSafeScenarioLoanAmount(principal);
+                response.setSafeScenarioEMI(emi);
+                response.setSafeScenarioFOIR(foir);
+                break;
+            case "balanced":
+                response.setBalancedScenarioLoanAmount(principal);
+                response.setBalancedScenarioEMI(emi);
+                response.setBalancedScenarioFOIR(foir);
+                break;
+            default:
+                response.setRiskyScenarioLoanAmount(principal);
+                response.setRiskyScenarioEMI(emi);
+                response.setRiskyScenarioFOIR(foir);
+        }
     }
 
     private Loan createLoan(LoanRequestDTO request, LoanResponseDTO response) {
@@ -191,6 +260,25 @@ public class LoanController {
         loan.setTotalRepayment(response.getTotalRepayment());
         loan.setFinancialHealthScore(response.getFinancialHealthScore());
         loan.setScoreClassification(response.getScoreClassification());
+        loan.setMonthlyIncome(request.getMonthlyIncome());
+        loan.setMonthlyExpenses(request.getMonthlyExpenses());
+        loan.setExistingEMI(request.getExistingEMI());
+        loan.setSavings(request.getSavings());
+        loan.setStableJob(request.isStableJob());
+        loan.setNetIncome(response.getNetIncome());
+        loan.setEmergencyFundMonths(response.getEmergencyFundMonths());
+        loan.setSavingsRatio(response.getSavingsRatio());
+        loan.setRecommendedLoanAmount(response.getRecommendedLoanAmount());
+        loan.setSystemRecommendation(response.getSystemRecommendation());
+        loan.setSafeScenarioLoanAmount(response.getSafeScenarioLoanAmount());
+        loan.setSafeScenarioEMI(response.getSafeScenarioEMI());
+        loan.setSafeScenarioFOIR(response.getSafeScenarioFOIR());
+        loan.setBalancedScenarioLoanAmount(response.getBalancedScenarioLoanAmount());
+        loan.setBalancedScenarioEMI(response.getBalancedScenarioEMI());
+        loan.setBalancedScenarioFOIR(response.getBalancedScenarioFOIR());
+        loan.setRiskyScenarioLoanAmount(response.getRiskyScenarioLoanAmount());
+        loan.setRiskyScenarioEMI(response.getRiskyScenarioEMI());
+        loan.setRiskyScenarioFOIR(response.getRiskyScenarioFOIR());
         return loan;
     }
 

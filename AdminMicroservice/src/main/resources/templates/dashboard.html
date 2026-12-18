@@ -186,11 +186,23 @@
         .badge-inactive { background: #f8d7da; color: #721c24; }
         .badge-pending { background: #fff3cd; color: #856404; }
         .remarks-input { min-width: 190px; padding: 7px; }
-        .decision-actions { display: flex; gap: 6px; }
-        .decision-btn { border: 0; border-radius: 4px; padding: 7px 10px; color: #fff; cursor: pointer; }
-        .approve-btn { background: #198754; }
-        .reject-btn { background: #dc3545; }
-        .audit-btn { background: #334477; }
+        .decision-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .decision-btn {
+            min-height: 40px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 10px 16px;
+            color: #fff;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .approve-btn { background: #198754; border-color: #198754; }
+        .reject-btn { background: #dc3545; border-color: #dc3545; }
+        .audit-btn {
+            background: transparent;
+            border-color: #94a3b8;
+            color: #334155;
+        }
         .decision-btn:disabled { opacity: 0.6; cursor: wait; }
         .audit-modal {
             position: fixed;
@@ -238,6 +250,60 @@
             cursor: pointer;
         }
         .overview-link:hover { background: #eef0ff; }
+        .cockpit-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 12;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.68);
+        }
+        .cockpit-modal[hidden] { display: none; }
+        .cockpit-dialog {
+            width: min(1100px, 100%);
+            max-height: 92vh;
+            overflow: auto;
+            padding: 26px;
+            border-radius: 12px;
+            background: #fff;
+        }
+        .cockpit-header, .cockpit-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .cockpit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .risk-metric {
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .risk-metric strong { display: block; color: #334477; font-size: 20px; }
+        .risk-metric span { color: #64748b; font-size: 12px; }
+        .scenario-table { margin: 16px 0; }
+        .system-recommendation {
+            padding: 14px;
+            border-left: 4px solid #667eea;
+            background: #eef2ff;
+        }
+        .remarks-field {
+            width: 100%;
+            min-height: 120px;
+            margin: 12px 0;
+            padding: 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+        }
         @media (max-width: 760px) {
             .dashboard-shell { display: block; }
             .sidebar-nav {
@@ -359,20 +425,50 @@
                                     <th>Borrower</th>
                                     <th>Email</th>
                                     <th>Loan Amount</th>
-                                    <th>EMI</th>
-                                    <th>FOIR</th>
                                     <th>Health Score</th>
-                                    <th>System Eligibility</th>
+                                    <th>Risk Level</th>
+                                    <th>Debt-to-income</th>
+                                    <th>Recommended Amount</th>
+                                    <th>System Recommendation</th>
                                     <th>Admin Decision</th>
-                                    <th>Applied On</th>
-                                    <th>Underwriting Remarks</th>
-                                    <th>Action</th>
+                                    <th>Decision Cockpit</th>
                                 </tr>
                             </thead>
                             <tbody id="loansTableBody">
-                                <tr><td colspan="12" style="text-align:center;color:#999;">Loading applications...</td></tr>
+                                <tr><td colspan="10" style="text-align:center;color:#999;">Loading applications...</td></tr>
                             </tbody>
                         </table>
+                    </div>
+
+                    <div id="cockpitModal" class="cockpit-modal" hidden>
+                        <section class="cockpit-dialog" role="dialog" aria-modal="true" aria-labelledby="cockpitTitle">
+                            <div class="cockpit-header">
+                                <div>
+                                    <h2 id="cockpitTitle">Loan decision cockpit</h2>
+                                    <p id="cockpitBorrower"></p>
+                                </div>
+                                <button type="button" id="closeCockpitModal" class="audit-close">Close</button>
+                            </div>
+                            <div id="cockpitMetrics" class="cockpit-grid"></div>
+                            <div id="cockpitRecommendation" class="system-recommendation"></div>
+                            <div class="scenario-table table-scroll">
+                                <table>
+                                    <thead><tr><th>Scenario</th><th>Maximum loan amount</th><th>Monthly EMI</th><th>Debt-to-income</th></tr></thead>
+                                    <tbody id="cockpitScenarios"></tbody>
+                                </table>
+                            </div>
+                            <div id="cockpitDecisionArea">
+                                <label for="cockpitRemarks"><strong>Admin remarks / evidence reviewed</strong></label>
+                                <textarea id="cockpitRemarks" class="remarks-field" maxlength="2000" placeholder="Explain the evidence and reason for this decision"></textarea>
+                            </div>
+                            <div class="cockpit-actions">
+                                <button type="button" id="cockpitAuditButton" class="decision-btn audit-btn">Decision audit history</button>
+                                <div id="cockpitDecisionActions" class="decision-actions">
+                                    <button type="button" id="cockpitReject" class="decision-btn reject-btn">Reject with reason</button>
+                                    <button type="button" id="cockpitApprove" class="decision-btn approve-btn">Approve with reason</button>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </div>
             </section>
@@ -411,6 +507,7 @@
         const role = localStorage.getItem('role');
         let loanApplications = [];
         let activeView = 'overview';
+        let activeCockpitLoanId = null;
 
         if (!token) {
             window.location.href = '/admin/admin-login';
@@ -497,6 +594,22 @@
                 CONDITIONAL_APPROVAL: 'Conditionally eligible',
                 REJECTED: 'Not eligible'
             }[status] || status || 'Not assessed';
+        }
+
+        function formatCurrency(value) {
+            return '₹' + Math.round(Number(value || 0)).toLocaleString('en-IN');
+        }
+
+        function formatOptionalCurrency(value) {
+            return value === null || value === undefined || value === ''
+                ? 'Unavailable'
+                : formatCurrency(value);
+        }
+
+        function formatOptionalNumber(value, suffix) {
+            return value === null || value === undefined || value === ''
+                ? 'Unavailable'
+                : `${Number(value).toFixed(1)}${suffix}`;
         }
 
         function updateLoanCounts() {
@@ -598,31 +711,21 @@
                     APPROVED: 'Approved',
                     REJECTED: 'Rejected'
                 }[adminStatus] || adminStatus;
-                const remarks = loan.adminRemarks || '';
-                const remarksCell = isPending
-                    ? `<input class="remarks-input" id="remarks-${loan.id}" maxlength="2000"
-                        value="${escapeHtml(remarks)}" aria-label="Underwriting remarks for application ${loan.id}">`
-                    : escapeHtml(remarks || '-');
-                const actionsCell = `<div class="decision-actions">
-                    ${isPending ? `
-                        <button type="button" class="decision-btn approve-btn" data-loan-id="${loan.id}" data-status="APPROVED">Approve</button>
-                        <button type="button" class="decision-btn reject-btn" data-loan-id="${loan.id}" data-status="REJECTED">Reject</button>` : ''}
-                    <button type="button" class="decision-btn audit-btn" data-loan-id="${loan.id}" data-action="audit">History</button>
-                </div>`;
+                const actionsCell = `<button type="button" class="decision-btn audit-btn"
+                    data-loan-id="${loan.id}" data-action="cockpit">Open cockpit</button>`;
 
                 return `
                     <tr>
                         <td>${escapeHtml(getApplicationReference(loan))}</td>
                         <td>${escapeHtml(loan.borrowerName || '-')}</td>
                         <td>${escapeHtml(loan.borrowerEmail || '-')}</td>
-                        <td>₹${Math.round(loan.loanAmount || 0).toLocaleString('en-IN')}</td>
-                        <td>₹${Math.round(loan.monthlyEMI || 0).toLocaleString('en-IN')}</td>
-                        <td>${Number(loan.foir || 0).toFixed(1)}%</td>
+                        <td>${escapeHtml(loan.loanAmount || 0)}</td>
                         <td>${escapeHtml(loan.financialHealthScore ?? '-')}</td>
-                        <td>${escapeHtml(displayEligibility(loan.eligibilityStatus))}</td>
+                        <td>${escapeHtml(loan.riskLevel || '-')}</td>
+                        <td>${Number(loan.foir || 0).toFixed(1)}%</td>
+                        <td>${formatCurrency(loan.recommendedLoanAmount)}</td>
+                        <td>${escapeHtml(loan.systemRecommendation || displayEligibility(loan.eligibilityStatus))}</td>
                         <td><span class="badge ${adminBadge}">${escapeHtml(adminLabel)}</span></td>
-                        <td>${loan.appliedAt ? new Date(loan.appliedAt).toLocaleDateString() : '-'}</td>
-                        <td>${remarksCell}</td>
                         <td>${actionsCell}</td>
                     </tr>`;
             }).join('');
@@ -641,7 +744,7 @@
                 renderLoans();
             } catch (err) {
                 showError(err.message || 'Could not load loan applications.');
-                document.getElementById('loansTableBody').innerHTML = '<tr><td colspan="12" style="text-align:center;color:#e74c3c;">Could not load loan applications.</td></tr>';
+                document.getElementById('loansTableBody').innerHTML = '<tr><td colspan="10" style="text-align:center;color:#e74c3c;">Could not load loan applications.</td></tr>';
             }
         }
 
@@ -693,23 +796,91 @@
             document.getElementById('auditModal').hidden = true;
         });
 
-        document.getElementById('loansTableBody').addEventListener('click', async event => {
-            const auditButton = event.target.closest('button[data-action="audit"]');
-            if (auditButton) {
-                await loadLoanAudit(auditButton.dataset.loanId);
+        function metric(label, value) {
+            return `<div class="risk-metric"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`;
+        }
+
+        function openCockpit(loanId) {
+            const loan = loanApplications.find(application => String(application.id) === String(loanId));
+            if (!loan) return;
+            activeCockpitLoanId = loan.id;
+            document.getElementById('cockpitTitle').textContent =
+                `Loan decision cockpit - ${getApplicationReference(loan)}`;
+            document.getElementById('cockpitBorrower').textContent =
+                `${loan.borrowerName || 'Borrower'} · ${loan.borrowerEmail || 'No email'} · ` +
+                `Requested ${formatCurrency(loan.loanAmount)} over ${loan.tenureMonths || '-'} months`;
+            document.getElementById('cockpitMetrics').innerHTML =
+                metric('Financial health score', `${loan.financialHealthScore ?? '-'} / 100`) +
+                metric('Monthly EMI burden', formatCurrency(loan.monthlyEMI)) +
+                metric('Debt-to-income ratio', `${Number(loan.foir || 0).toFixed(1)}%`) +
+                metric('Savings runway', formatOptionalNumber(loan.emergencyFundMonths, ' months')) +
+                metric('Risk level', loan.riskLevel || '-') +
+                metric('Recommended amount', formatCurrency(loan.recommendedLoanAmount)) +
+                metric('Net monthly income', formatOptionalCurrency(loan.netIncome)) +
+                metric('Savings ratio', formatOptionalNumber(loan.savingsRatio, '%')) +
+                metric('Monthly income', formatOptionalCurrency(loan.monthlyIncome)) +
+                metric('Monthly expenses', formatOptionalCurrency(loan.monthlyExpenses)) +
+                metric('Liquid savings', formatOptionalCurrency(loan.savings)) +
+                metric('Existing EMI', formatOptionalCurrency(loan.existingEMI));
+            document.getElementById('cockpitRecommendation').textContent =
+                loan.systemRecommendation || displayEligibility(loan.eligibilityStatus);
+            const hasIncome = loan.monthlyIncome !== null && loan.monthlyIncome !== undefined
+                && Number.isFinite(Number(loan.monthlyIncome)) && Number(loan.monthlyIncome) > 0;
+            const hasExpenses = loan.monthlyExpenses !== null && loan.monthlyExpenses !== undefined
+                && Number.isFinite(Number(loan.monthlyExpenses));
+            const hasScenarioData = loan.safeScenarioLoanAmount !== null
+                && loan.safeScenarioLoanAmount !== undefined
+                && loan.balancedScenarioLoanAmount !== null
+                && loan.balancedScenarioLoanAmount !== undefined
+                && loan.riskyScenarioLoanAmount !== null
+                && loan.riskyScenarioLoanAmount !== undefined;
+            if (!hasIncome || !hasExpenses || !hasScenarioData) {
+                document.getElementById('cockpitScenarios').innerHTML =
+                    '<tr><td colspan="4" style="text-align:center;color:#777;">' +
+                    'Scenario unavailable: monthly income/expenses or saved scenario data is missing.' +
+                    '</td></tr>';
+            } else {
+                const scenarios = [
+                    ['Safe', loan.safeScenarioLoanAmount, loan.safeScenarioEMI, loan.safeScenarioFOIR],
+                    ['Balanced', loan.balancedScenarioLoanAmount, loan.balancedScenarioEMI, loan.balancedScenarioFOIR],
+                    ['Risky', loan.riskyScenarioLoanAmount, loan.riskyScenarioEMI, loan.riskyScenarioFOIR]
+                ];
+                document.getElementById('cockpitScenarios').innerHTML = scenarios.map(item =>
+                    `<tr><td>${item[0]}</td><td>${formatCurrency(item[1])}</td>` +
+                    `<td>${formatCurrency(item[2])}</td><td>${Number(item[3] || 0).toFixed(1)}%</td></tr>`
+                ).join('');
+            }
+            document.getElementById('cockpitRemarks').value = loan.adminRemarks || '';
+            const isPending = getAdminStatus(loan) === 'PENDING_REVIEW';
+            document.getElementById('cockpitDecisionArea').hidden = !isPending;
+            document.getElementById('cockpitDecisionActions').hidden = !isPending;
+            document.getElementById('cockpitModal').hidden = false;
+        }
+
+        document.getElementById('closeCockpitModal').addEventListener('click', () => {
+            document.getElementById('cockpitModal').hidden = true;
+            activeCockpitLoanId = null;
+        });
+
+        document.getElementById('cockpitAuditButton').addEventListener('click', () => {
+            if (activeCockpitLoanId) loadLoanAudit(activeCockpitLoanId);
+        });
+
+        async function submitCockpitDecision(status) {
+            if (!activeCockpitLoanId) return;
+            const remarks = document.getElementById('cockpitRemarks').value.trim();
+            if (!remarks) {
+                showError('Add admin remarks explaining the evidence reviewed before making a decision.');
                 return;
             }
-            const button = event.target.closest('button[data-loan-id][data-status]');
-            if (!button) return;
-
-            const loanId = button.dataset.loanId;
-            const status = button.dataset.status;
-            const remarks = document.getElementById(`remarks-${loanId}`)?.value || '';
             const query = new URLSearchParams({ status, remarks });
-            button.disabled = true;
+            const approveButton = document.getElementById('cockpitApprove');
+            const rejectButton = document.getElementById('cockpitReject');
+            approveButton.disabled = true;
+            rejectButton.disabled = true;
             document.getElementById('errorMessage').style.display = 'none';
             try {
-                const response = await fetch(`/api/admin/loans/${loanId}/decision?${query}`, {
+                const response = await fetch(`/api/admin/loans/${activeCockpitLoanId}/decision?${query}`, {
                     method: 'PUT',
                     headers: { 'Authorization': 'Bearer ' + token }
                 });
@@ -717,10 +888,31 @@
                     const message = await response.text();
                     throw new Error(message || `Decision update failed (${response.status})`);
                 }
+                document.getElementById('cockpitModal').hidden = true;
+                activeCockpitLoanId = null;
                 await loadLoans();
             } catch (err) {
                 showError(err.message || 'Could not save underwriting decision.');
-                button.disabled = false;
+                approveButton.disabled = false;
+                rejectButton.disabled = false;
+            }
+        }
+
+        document.getElementById('cockpitApprove').addEventListener('click',
+            () => submitCockpitDecision('APPROVED'));
+        document.getElementById('cockpitReject').addEventListener('click',
+            () => submitCockpitDecision('REJECTED'));
+
+        document.getElementById('loansTableBody').addEventListener('click', async event => {
+            const cockpitButton = event.target.closest('button[data-action="cockpit"]');
+            if (cockpitButton) {
+                openCockpit(cockpitButton.dataset.loanId);
+                return;
+            }
+            const auditButton = event.target.closest('button[data-action="audit"]');
+            if (auditButton) {
+                await loadLoanAudit(auditButton.dataset.loanId);
+                return;
             }
         });
 

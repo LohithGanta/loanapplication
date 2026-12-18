@@ -1,457 +1,531 @@
-# 🏦 Loan Application - Microservices Documentation
+# Loan Application
 
-Welcome to the Loan Application microservices project! This directory contains everything you need to run, understand, and troubleshoot the entire system.
+## Project overview
 
----
+Loan Application is a full-stack loan management system built with Java,
+Spring Boot, Spring Cloud, and MySQL. It is designed as a set of independent
+microservices that handle different parts of the loan process.
 
-## 📚 Documentation Files
+The project provides a complete workflow for a borrower and an administrator:
 
-### **Quick Start** (Read First!)
-- **[QUICK_COMMANDS.md](QUICK_COMMANDS.md)** ⭐ START HERE
-  - One-liners for every common task
-  - Copy-paste ready commands
-  - No explanation needed, just run it
+1. A user registers and logs in.
+2. The user checks loan eligibility and calculates an EMI.
+3. The user submits a loan application.
+4. The system calculates financial health, affordability, and loan scenarios.
+5. The application is stored for review.
+6. An administrator reviews the application and approves or rejects it.
+7. The user receives the decision and can track application history.
 
-### **Complete Guides**
-- **[STARTUP_GUIDE.md](STARTUP_GUIDE.md)** 📘 Detailed Instructions
-  - Step-by-step startup process
-  - Verification commands
-  - Troubleshooting section
-  - Port mappings and access URLs
+The system separates user management, loan processing, administration,
+financial advisory, routing, and service discovery. This structure makes
+each feature easier to develop, test, and maintain independently.
 
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** 🏛️ System Design
-  - How requests flow from frontend to database
-  - Service communication patterns
-  - Data models and schema
-  - JWT authentication flow
-  - Request/response examples
+## What this project solves
 
----
+Loan decisions should not be based only on the requested loan amount. A
+borrower may have monthly expenses, existing EMI commitments, savings,
+employment stability, and a different financial risk profile.
 
-## 🚀 Quick Start (30 seconds)
+This project helps by:
 
-### Option 1: Batch File (Fastest)
-```batch
-& "C:\Users\lohith\Desktop\Loan_application\demo\start-all-services.bat"
+- Checking whether the requested loan is affordable
+- Calculating EMI and total repayment
+- Measuring the borrower's financial health
+- Comparing safe, balanced, and risky loan scenarios
+- Providing a system recommendation for review
+- Saving the financial inputs used for each application
+- Keeping borrower history separate from administrator decisions
+- Recording an audit trail for admin decisions
+- Sending notifications when an application status changes
+
+The system recommendation is an advisory result. It does not replace an
+administrator's final decision.
+
+## Technologies used
+
+### Backend
+
+- Java 17
+- Spring Boot 3.2.5
+- Spring MVC
+- Spring Data JPA
+- Hibernate
+- Spring Security
+- JSON Web Tokens with JJWT
+- Spring Cloud Gateway
+- Netflix Eureka
+- Maven multi-module project
+
+### Data and persistence
+
+- MySQL
+- MySQL Connector/J
+- Hibernate schema updates
+
+### Frontend
+
+- Thymeleaf templates
+- HTML
+- CSS
+- JavaScript
+- Server-Sent Events for live notifications
+
+### Development and testing
+
+- Maven Wrapper
+- JUnit
+- Spring Boot Test
+- Mockito
+- Spring Security test support
+
+## Project architecture
+
+The project contains several Spring Boot modules. Each module has a specific
+responsibility.
+
+| Module | Port | Responsibility |
+|---|---:|---|
+| `UserMicroservice` | 8082 | User registration, login, dashboard, notifications, and loan API proxy |
+| `LoanMicroservice` | 8084 | Eligibility, EMI, application processing, history, and decision audit |
+| `AdminMicroservice` | 8081 | Admin login, dashboard, user management, and loan review |
+| `FinancialAdvisorMicroservice` | 8083 | Financial, budget, investment, and AI-related APIs |
+| `ApiGateway` | 8080 | Central entry point for routed requests |
+| `ServiceRegistry` | 8761 | Optional Eureka service registry |
+| `adminServer` | Not configured | Additional admin server module |
+
+The current local configuration has Eureka client registration disabled.
+The API Gateway uses direct local URLs, so Eureka is not required for normal
+local development.
+
+## Main features
+
+### User registration and authentication
+
+The user service accepts registration and login requests. Successful login
+creates a JWT that contains the user's identity and role information.
+
+The token is used for protected user APIs, including loan submission and
+borrower history.
+
+### Loan eligibility
+
+The loan service evaluates:
+
+- Monthly income and expenses
+- Existing EMI commitments
+- Savings
+- Employment stability
+- Requested loan amount
+- Interest rate
+- Loan tenure
+
+It calculates net income, FOIR, savings ratio, emergency fund runway,
+financial health score, and eligibility status.
+
+### Loan scenarios
+
+The system compares three affordability scenarios:
+
+- Safe scenario: a lower affordability threshold
+- Balanced scenario: a middle affordability threshold
+- Risky scenario: a higher affordability threshold
+
+For each scenario, the system calculates the possible loan amount, EMI, and
+FOIR.
+
+### Loan application history
+
+A borrower can view submitted applications and their current status. The
+borrower is identified from the authenticated JWT, so one user cannot read
+another user's loan history through the normal API.
+
+### Admin review
+
+The admin dashboard lists loan applications and allows an administrator to:
+
+- Review borrower information
+- Approve an application
+- Reject an application
+- View the decision audit history
+
+Admin decisions are stored separately from the original application data.
+
+### Notifications
+
+The user service stores notifications and provides:
+
+- Notification retrieval
+- Mark-all-as-read support
+- Server-Sent Events for live updates
+
+The loan service sends notification events when a decision changes.
+
+### Financial advisor
+
+The Financial Advisor module provides endpoints for financial, budget,
+investment, and AI-related features. It uses a separate database and can be
+started independently.
+
+## Requirements
+
+Before opening the project in VS Code, make sure the following are installed:
+
+- Java 17 or newer
+- Maven, or use the Maven Wrapper included with the project
+- MySQL
+- VS Code
+- The Extension Pack for Java, recommended for Java development
+
+The project uses the Maven Wrapper, so a separate Maven installation is not
+required when the wrapper runs successfully.
+
+## Open the project in VS Code
+
+1. Open VS Code.
+2. Select **File > Open Folder**.
+3. Open the repository folder containing the root `pom.xml`.
+4. Open a terminal from **Terminal > New Terminal**.
+5. Confirm that the terminal starts in the repository root.
+
+The repository root is the folder that contains:
+
+- `pom.xml`
+- `mvnw`
+- `mvnw.cmd`
+- `README.md`
+- The service folders
+
+If the terminal does not start in the repository root, use the `cd` command
+to move to the folder where the project was cloned.
+
+## Build the project
+
+Run the build from the repository root.
+
+For Linux or macOS:
+
+```bash
+./mvnw clean install -DskipTests
 ```
 
-### Option 2: PowerShell
+For Windows:
+
 ```powershell
-C:\Users\lohith\Desktop\Loan_application\demo\start-all-services.ps1
+.\mvnw.cmd clean install -DskipTests
 ```
 
-### Option 3: Manual Commands
+The build compiles all Maven modules and creates their target files. Run tests
+without `-DskipTests` when you want to execute the test suite.
+
+## Configure MySQL
+
+The application expects these databases:
+
+- `admin_db`
+- `user_db`
+- `loan_application_db`
+- `financial_advisor_db`
+
+Create them in MySQL before starting the services. The local configuration
+uses Hibernate `ddl-auto: update`, so tables are created or updated after the
+database connection succeeds.
+
+Database credentials should be supplied through environment variables rather
+than written in source files.
+
+### Linux or macOS terminal
+
+```bash
+export SPRING_DATASOURCE_USERNAME='your-database-user'
+export SPRING_DATASOURCE_PASSWORD='your-database-password'
+```
+
+### Windows PowerShell
+
 ```powershell
-cd C:\Users\lohith\Desktop\Loan_application\demo
+$env:SPRING_DATASOURCE_USERNAME = "your-database-user"
+$env:SPRING_DATASOURCE_PASSWORD = "your-database-password"
+```
 
-# Terminal 1: ServiceRegistry
-.\mvnw.cmd spring-boot:run -pl ServiceRegistry
+Environment variables set in a VS Code terminal apply to services started from
+that terminal. If you open a new terminal, set the variables again or configure
+them in your operating system.
 
-# Terminal 2: AdminMicroservice
+## Configure authentication
+
+The user service creates JWTs and the loan service validates them. Both
+services must use the same JWT secret.
+
+### Linux or macOS terminal
+
+```bash
+export JWT_SECRET='your-jwt-secret'
+```
+
+### Windows PowerShell
+
+```powershell
+$env:JWT_SECRET = "your-jwt-secret"
+```
+
+The current local profile contains development-only values. Do not reuse those
+values for a deployed environment.
+
+For production, also configure:
+
+- `ADMIN_BOOTSTRAP_EMAIL`
+- `ADMIN_BOOTSTRAP_PASSWORD`
+- `CORS_ALLOWED_ORIGINS`
+- `INTERNAL_NOTIFICATION_SECRET`
+- `GEMINI_API_KEY`
+- `GEMINI_PROJECT_ID`
+
+Never commit real passwords, API keys, or JWT secrets to the repository.
+
+## Run the services in VS Code
+
+Use separate VS Code terminals for each service. This keeps the logs visible
+and allows each service to be stopped independently.
+
+In each terminal, first confirm that the working directory is the repository
+root.
+
+### 1. Start the Loan service
+
+Linux or macOS:
+
+```bash
+./mvnw spring-boot:run -pl LoanMicroservice
+```
+
+Windows:
+
+```powershell
+.\mvnw.cmd spring-boot:run -pl LoanMicroservice
+```
+
+The Loan service runs on port `8084`.
+
+### 2. Start the User service
+
+Linux or macOS:
+
+```bash
+./mvnw spring-boot:run -pl UserMicroservice
+```
+
+Windows:
+
+```powershell
+.\mvnw.cmd spring-boot:run -pl UserMicroservice
+```
+
+The User service runs on port `8082`.
+
+### 3. Start the Admin service
+
+Linux or macOS:
+
+```bash
+./mvnw spring-boot:run -pl AdminMicroservice
+```
+
+Windows:
+
+```powershell
 .\mvnw.cmd spring-boot:run -pl AdminMicroservice
+```
 
-# Terminal 3: API Gateway
+The Admin service runs on port `8081`.
+
+### 4. Start the Financial Advisor service
+
+Linux or macOS:
+
+```bash
+./mvnw spring-boot:run -pl FinancialAdvisorMicroservice
+```
+
+Windows:
+
+```powershell
+.\mvnw.cmd spring-boot:run -pl FinancialAdvisorMicroservice
+```
+
+The Financial Advisor service runs on port `8083`.
+
+### 5. Start the API Gateway
+
+Linux or macOS:
+
+```bash
+./mvnw spring-boot:run -pl ApiGateway
+```
+
+Windows:
+
+```powershell
 .\mvnw.cmd spring-boot:run -pl ApiGateway
 ```
 
-The default `local` profile uses development-only database and JWT values. For a production
-profile, set `SPRING_PROFILES_ACTIVE=prod` and provide the required environment variables:
+The API Gateway runs on port `8080`.
 
-```text
-SPRING_DATASOURCE_URL
-SPRING_DATASOURCE_USERNAME
-SPRING_DATASOURCE_PASSWORD
-JWT_SECRET
-ADMIN_BOOTSTRAP_EMAIL
-ADMIN_BOOTSTRAP_PASSWORD
-CORS_ALLOWED_ORIGINS
+### 6. Start Eureka, if needed
+
+Linux or macOS:
+
+```bash
+./mvnw spring-boot:run -pl ServiceRegistry
 ```
 
-Production startup fails when required values are missing. Do not use the local profile or
-development credentials in a live deployment.
-
----
-
-## 🌐 Access the Application
-
-After starting all services, open in your browser:
-
-| Component | URL | Purpose |
-|-----------|-----|---------|
-| **Eureka Dashboard** | http://localhost:8761 | Service Registry |
-| **Admin Login** | http://localhost:8081/admin-login | Admin interface |
-| **API Gateway** | http://localhost:8080 | Main entry point |
-
----
-
-## 📋 Startup Scripts Provided
-
-| Script | Purpose | Command |
-|--------|---------|---------|
-| `start-all-services.bat` | Start everything at once | `& ".\start-all-services.bat"` |
-| `start-all-services.ps1` | PowerShell version | `.\start-all-services.ps1` |
-| `start-service-registry.bat` | Start Eureka only | `& ".\start-service-registry.bat"` |
-| `start-admin-microservice.bat` | Start Admin service only | `& ".\start-admin-microservice.bat"` |
-| `start-api-gateway.bat` | Start API Gateway only | `& ".\start-api-gateway.bat"` |
-
----
-
-## 🏗️ Project Structure
-
-```
-demo/
-├── 📄 README.md (this file)
-├── 📖 STARTUP_GUIDE.md          (Detailed startup instructions)
-├── 📖 QUICK_COMMANDS.md         (Command reference)
-├── 📖 ARCHITECTURE.md           (System design & request flows)
-│
-├── 🔥 start-all-services.bat    (Start ALL services at once)
-├── 🔥 start-all-services.ps1    (PowerShell version)
-├── 🔥 start-service-registry.bat
-├── 🔥 start-admin-microservice.bat
-├── 🔥 start-api-gateway.bat
-│
-├── pom.xml                       (Maven parent POM)
-├── mvnw.cmd                      (Maven wrapper for Windows)
-│
-├── ServiceRegistry/              (Eureka service registry - Port 8761)
-│   ├── pom.xml
-│   └── src/main/java/...
-│
-├── AdminMicroservice/            (Admin service - Port 8081)
-│   ├── pom.xml
-│   ├── src/main/java/...
-│   └── src/main/resources/
-│       └── application.yml
-│
-├── ApiGateway/                   (API Gateway - Port 8080)
-│   ├── pom.xml
-│   └── src/main/java/...
-│
-├── LoanMicroservice/             (Loan service - Port 8082)
-│   ├── pom.xml
-│   └── src/main/java/...
-│
-└── src/main/resources/           (Static files)
-    ├── static/
-    │   ├── admin-login.css
-    │   └── admin-login.js
-    └── templates/
-        ├── admin-login.html
-        ├── admin-dashboard.html
-        └── customer-dashboard.html
-```
-
----
-
-## 📊 System Ports
-
-| Port | Service | Status |
-|------|---------|--------|
-| **3306** | MySQL Database | ✅ Manual start required |
-| **8761** | ServiceRegistry (Eureka) | Starts automatically |
-| **8081** | AdminMicroservice | Starts automatically |
-| **8080** | API Gateway | Starts automatically |
-| **8082** | LoanMicroservice | Starts automatically |
-
----
-
-## 🔐 Database Credentials
-
-```
-MySQL Connection
-├─ Host: localhost
-├─ Port: 3306
-├─ Username: root
-├─ Password: ****
-└─ Database: admin_db
-```
-
-**Note:** Change these in `AdminMicroservice/src/main/resources/application.yml` if needed.
-
----
-
-## 🛠️ Daily Workflow
-
-### 1️⃣ First Time Setup
-```powershell
-# Build the project
-cd C:\Users\lohith\Desktop\Loan_application\demo
-.\mvnw.cmd clean install -DskipTests
-```
-
-### 2️⃣ Start All Services
-```powershell
-# Run the master startup script
-& ".\start-all-services.bat"
-
-# OR one-by-one in separate terminals
-```
-
-### 3️⃣ Verify Services Running
-```powershell
-# Check ports are listening
-netstat -ano | findstr :8761
-netstat -ano | findstr :8081
-netstr -ano | findstr :8080
-netstat -ano | findstr :3306
-```
-
-### 4️⃣ Access Application
-- http://localhost:8761 (Eureka)
-- http://localhost:8081/admin-login (Admin)
-- http://localhost:8080 (Gateway)
-
-### 5️⃣ Stop Services
-```powershell
-# Close each console window OR
-Get-Process java | Stop-Process -Force
-```
-
----
-
-## 🐛 Common Issues & Solutions
-
-### "Port already in use"
-```powershell
-# Find what's using the port
-netstat -ano | findstr :[PORT]
-
-# Kill it
-taskkill /PID [PID] /F
-```
-
-### "MySQL connection refused"
-```powershell
-# Start MySQL service
-net start MySQL80
-
-# Test
-mysql -u root -p0205 -e "SELECT 1"
-```
-
-### "Build failed"
-```powershell
-# Clean rebuild
-.\mvnw.cmd clean install -DskipTests
-```
-
-### "Cannot find class"
-```powershell
-# Make sure you're in the right directory
-cd C:\Users\lohith\Desktop\Loan_application\demo
-dir mvnw.cmd  # Should exist
-```
-
----
-
-## 📖 Finding What You Need
-
-**I want to...** → **Read this:**
-
-| Need | Document |
-|------|----------|
-| Run the app NOW | [QUICK_COMMANDS.md](QUICK_COMMANDS.md) |
-| Understand how it works | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Follow step-by-step setup | [STARTUP_GUIDE.md](STARTUP_GUIDE.md) |
-| Fix a problem | [STARTUP_GUIDE.md](STARTUP_GUIDE.md) - Troubleshooting |
-| See all available commands | [QUICK_COMMANDS.md](QUICK_COMMANDS.md) |
-| Know all the ports | [QUICK_COMMANDS.md](QUICK_COMMANDS.md) |
-| Change database credentials | [STARTUP_GUIDE.md](STARTUP_GUIDE.md) - Configuration Changes |
-| View request flow diagram | [ARCHITECTURE.md](ARCHITECTURE.md) |
-
----
-
-## 🎯 What Each Service Does
-
-### ServiceRegistry (Port 8761)
-- Service discovery (where is each service?)
-- Health monitoring (is the service alive?)
-- Load balancing metadata
-- Eureka Web UI for monitoring
-- **Start:** `start-service-registry.bat`
-
-### AdminMicroservice (Port 8081)
-- Admin login and authentication
-- Admin dashboard
-- Admin user management
-- JWT token generation
-- **Start:** `start-admin-microservice.bat`
-
-### API Gateway (Port 8080)
-- Central entry point for all APIs
-- Routes requests to appropriate microservice
-- Load balancing
-- Request/response logging
-- **Start:** `start-api-gateway.bat`
-
-### LoanMicroservice (Port 8082)
-- Loan application processing
-- Loan status checking
-- Loan calculations (EMI, etc.)
-- Loan data management
-- **Start:** Manual: `.\mvnw.cmd spring-boot:run -pl LoanMicroservice`
-
----
-
-## 🔄 Request Flow (30-second version)
-
-```
-1. User opens http://localhost:8080 in browser
-2. Browser sends HTTP request to API Gateway
-3. Gateway checks: "Is this an admin request or loan request?"
-4. If admin → Route to AdminMicroservice (port 8081)
-5. If loan → Route to LoanMicroservice (port 8082)
-6. Service queries database (MySQL)
-7. Service sends response back through gateway
-8. Browser displays result to user
-```
-
-**Full details:** See [ARCHITECTURE.md](ARCHITECTURE.md)
-
----
-
-## 🚀 Startup Checklist
-
-Before running the application:
-
-- [ ] MySQL is installed and running
-- [ ] Java 17+ is installed (`java -version`)
-- [ ] Ports 8761, 8081, 8080 are available
-- [ ] You're in: `C:\Users\lohith\Desktop\Loan_application\demo`
-- [ ] You have read access to all files
-
-Before building:
-
-- [ ] Run: `.\mvnw.cmd clean install -DskipTests` (first time only)
-- [ ] Wait for "BUILD SUCCESS"
-
-Before accessing the app:
-
-- [ ] All services show "Tomcat started on port[X]"
-- [ ] Eureka shows registered instances at http://localhost:8761
-
----
-
-## 📞 Quick Reference
-
-### Build Project
-```powershell
-.\mvnw.cmd clean install -DskipTests
-```
-
-### Start All Services
-```powershell
-& ".\start-all-services.bat"
-```
-
-### Check Services
-```powershell
-netstat -ano | findstr :876
-```
-
-### View Eureka
-```
-http://localhost:8761
-```
-
-### View Logs
-Check the console window where service is running.
-
----
-
-## 💡 Pro Tips
-
-1. **Keep separate terminals open** for each service (easier to see logs)
-2. **Use `start-all-services.bat`** for quick testing (opens all in one go)
-3. **Check Eureka dashboard** (http://8761) to verify all services registered
-4. **Watch for "Tomcat started on port X"** in logs (means service is ready)
-5. **Use `netstat` command** to verify ports are listening
-6. **Save these docs locally** for offline reference
-
----
-
-## 📚 Documentation Map
-
-```
-README.md (you are here) ← Start here for overview
-       ↓
-QUICK_COMMANDS.md ← For copy-paste commands
-       ↓
-STARTUP_GUIDE.md ← For detailed step-by-step
-       ↓
-ARCHITECTURE.md ← For understanding the system
-```
-
----
-
-## ✅ Success Criteria
-
-You'll know everything is working when:
-
-1. ✅ `& ".\start-all-services.bat"` runs without errors
-2. ✅ 4 console windows open (ServiceRegistry, Admin, Gateway, optional Loan)
-3. ✅ Each shows "Tomcat started on port [X]"
-4. ✅ http://localhost:8761 shows Eureka with 2+ instances
-5. ✅ http://localhost:8081/admin-login shows the login page
-6. ✅ `netstat -ano | findstr :8081` shows LISTENING
-
----
-
-## 🆘 Need Help?
-
-| Issue | Solution |
-|-------|----------|
-| Can't start services | Check [STARTUP_GUIDE.md](STARTUP_GUIDE.md) - Troubleshooting |
-| Port conflicts | See "Port already in use" section above |
-| MySQL errors | See "MySQL connection refused" section above |
-| Don't understand flow | Read [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Lost? | Read this file again, Top to Bottom |
-
----
-
-## 📝 File Descriptions
-
-| File | Purpose | Last Updated |
-|------|---------|--------------|
-| STARTUP_GUIDE.md | Complete startup instructions | 2026-02-21 |
-| QUICK_COMMANDS.md | Command reference | 2026-02-21 |
-| ARCHITECTURE.md | System design & flows | 2026-02-21 |
-| start-all-services.bat | Master startup script | 2026-02-21 |
-| start-all-services.ps1 | PowerShell startup | 2026-02-21 |
-
----
-
-## 🎓 Learning Path
-
-1. **Read:** This file (README.md) - 5 min
-2. **Run:** Start services using `start-all-services.bat` - 2 min
-3. **Explore:** Visit http://localhost:8761 - 5 min
-4. **Study:** Read [ARCHITECTURE.md](ARCHITECTURE.md) - 15 min
-5. **Practice:** Try commands in [QUICK_COMMANDS.md](QUICK_COMMANDS.md) - 10 min
-
-**Total time to understand: ~40 minutes**
-
----
-
-## 📞 Quick Links
-
-- **Eureka Dashboard:** http://localhost:8761
-- **Admin Login:** http://localhost:8081/admin-login
-- **API Gateway:** http://localhost:8080
-- **MySQL:** localhost:3306 (admin_db)
-
----
-
-**🎉 Ready? Let's start!**
+Windows:
 
 ```powershell
-& "C:\Users\lohith\Desktop\Loan_application\demo\start-all-services.bat"
+.\mvnw.cmd spring-boot:run -pl ServiceRegistry
 ```
 
-Then visit: http://localhost:8761
+Eureka runs on port `8761`. It is optional for the current direct local
+configuration.
 
----
+For the basic user workflow, start `LoanMicroservice` and `UserMicroservice`.
+Start the other modules only when their features are needed.
 
-**Questions?** Check the appropriate documentation file above.
-**First time?** Start with [QUICK_COMMANDS.md](QUICK_COMMANDS.md).
+## Application URLs
+
+| Component | URL |
+|---|---|
+| User login | http://localhost:8082/login |
+| User dashboard | http://localhost:8082/dashboard |
+| Admin login | http://localhost:8081/admin-login |
+| Admin dashboard | http://localhost:8081/dashboard |
+| API Gateway | http://localhost:8080 |
+| Eureka dashboard | http://localhost:8761 |
+
+The loan and advisor APIs are available directly on their service ports.
+
+## API overview
+
+### User service
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/user/profile`
+- `POST /api/loan/check-eligibility`
+- `POST /api/loan/apply`
+- `GET /api/loan/calculate-emi`
+- `GET /api/loan/history`
+- `GET /api/notifications`
+- `GET /api/notifications/stream`
+
+### Loan service
+
+- `POST /api/loan/check-eligibility`
+- `POST /api/loan/apply`
+- `GET /api/loan/calculate-emi`
+- `GET /api/loan/history`
+- `GET /api/loan/all`
+- `PUT /api/loan/{id}/decision`
+- `GET /api/loan/{id}/audit`
+
+### Admin service
+
+- `POST /admin/admin-login`
+- `GET /admin/users`
+- `GET /api/admin/loans`
+- `GET /api/admin/loans/{id}/audit`
+- `PUT /api/admin/loans/{id}/decision`
+
+## Verify the application
+
+After starting the services, confirm that the required ports are listening.
+
+On Linux or macOS:
+
+```bash
+ss -ltnp | grep -E ':8080|:8081|:8082|:8083|:8084|:8761'
+```
+
+On Windows:
+
+```powershell
+netstat -ano | findstr ":8082"
+netstat -ano | findstr ":8084"
+```
+
+Test the public EMI endpoint:
+
+```bash
+curl "http://localhost:8084/api/loan/calculate-emi?principal=500000&rate=10.5&months=60"
+```
+
+Test the user login page:
+
+```bash
+curl -I http://localhost:8082/login
+```
+
+## Troubleshooting
+
+### Loan applications cannot be loaded
+
+Open the browser Developer Tools and inspect `/api/loan/history`.
+
+- `401` means the JWT is missing, invalid, or expired.
+- `403` means authorization rules rejected the request.
+- `500` means the Loan service encountered an internal error.
+- Connection refused means the User or Loan service is not running.
+
+User JWTs currently have a 15-minute expiration. Log in again when the token
+expires.
+
+### A service fails to connect to MySQL
+
+Check that MySQL is running and that the required databases exist. Confirm the
+database username and password through environment variables.
+
+### A service cannot validate a JWT
+
+Confirm that `JWT_SECRET` has the same value in `UserMicroservice` and
+`LoanMicroservice`. Restart both services after changing the secret.
+
+### A port is already in use
+
+Find the process using the required port, then stop only that process.
+
+On Linux or macOS:
+
+```bash
+ss -ltnp | grep ':8084'
+kill <PID>
+```
+
+On Windows:
+
+```powershell
+netstat -ano | findstr ":8084"
+taskkill /PID <PID> /F
+```
+
+Replace `<PID>` with the process ID shown by the command.
+
+### The build fails
+
+Run a clean build from the repository root:
+
+```bash
+./mvnw clean install -DskipTests
+```
+
+Read the first Maven error carefully. A later error may be a consequence of an
+earlier module or configuration failure.
+
+## Documentation
+
+- [Startup guide](STARTUP_GUIDE.md)
+- [Quick command reference](QUICK_COMMANDS.md)
+- [Architecture overview](ARCHITECTURE.md)
+- [Command cheat sheet](COMMANDS_CHEAT_SHEET.md)
+
+This README describes the current project structure and the current local
+ports. If another guide contains a different port or module list, use the
+configuration in the project and the values listed here.

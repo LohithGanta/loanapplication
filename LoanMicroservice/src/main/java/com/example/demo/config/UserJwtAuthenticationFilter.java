@@ -49,8 +49,11 @@ public class UserJwtAuthenticationFilter extends OncePerRequestFilter {
                     .build()
                     .parseClaimsJws(token)
                     .getBody();
+            Object roles = claims.get("roles");
+            boolean hasUserRole = roles == null
+                    || (roles instanceof List<?> roleList && roleList.contains("ROLE_USER"));
             if (claims.getSubject() == null || claims.getSubject().isBlank()
-                    || claims.get("roles") != null) {
+                    || !hasUserRole) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                 return;
             }

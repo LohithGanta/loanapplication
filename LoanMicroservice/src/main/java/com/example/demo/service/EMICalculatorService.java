@@ -23,6 +23,15 @@ public class EMICalculatorService {
         return emi * months;
     }
 
+    public double calculatePrincipalForEMI(double emi, double annualRate, int months) {
+        if (emi <= 0 || months <= 0) return 0;
+        if (annualRate == 0) return emi * months;
+
+        double monthlyRate = annualRate / (12 * 100);
+        double growth = Math.pow(1 + monthlyRate, months);
+        return emi * (growth - 1) / (monthlyRate * growth);
+    }
+
     public double calculateOutstandingBalance(double principal, double annualRate, int totalMonths, int paidMonths) {
         double monthlyRate = annualRate / (12 * 100);
         double emi = calculateEMI(principal, annualRate, totalMonths);

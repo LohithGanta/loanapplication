@@ -617,6 +617,20 @@
                         <div class="score-bar-bg"><div class="score-bar" id="scoreBar"></div></div>
                     </div>
                     <div class="recommendations" id="resRecommendations"></div>
+                    <div style="margin-top:18px;">
+                        <strong>Loan scenario comparison</strong>
+                        <div class="table-scroll" style="margin-top:10px;">
+                            <table>
+                                <thead><tr><th>Scenario</th><th>Recommended amount</th><th>Monthly EMI</th><th>Debt-to-income</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Safe</td><td id="safeAmount"></td><td id="safeEMI"></td><td id="safeFOIR"></td></tr>
+                                    <tr><td>Balanced</td><td id="balancedAmount"></td><td id="balancedEMI"></td><td id="balancedFOIR"></td></tr>
+                                    <tr><td>Risky</td><td id="riskyAmount"></td><td id="riskyEMI"></td><td id="riskyFOIR"></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="recommendations" id="resSystemRecommendation"></div>
+                    </div>
                 </div>
             </section>
 
@@ -1217,6 +1231,18 @@
             bar.style.width = score + '%';
             bar.style.background = score >= 75 ? '#11998e' : score >= 50 ? '#f39c12' : '#e74c3c';
             document.getElementById('resRecommendations').textContent = data.recommendations || '';
+            document.getElementById('safeAmount').textContent = '₹' + fmt(data.safeScenarioLoanAmount);
+            document.getElementById('safeEMI').textContent = '₹' + fmt(data.safeScenarioEMI);
+            document.getElementById('safeFOIR').textContent = Number(data.safeScenarioFOIR || 0).toFixed(1) + '%';
+            document.getElementById('balancedAmount').textContent = '₹' + fmt(data.balancedScenarioLoanAmount);
+            document.getElementById('balancedEMI').textContent = '₹' + fmt(data.balancedScenarioEMI);
+            document.getElementById('balancedFOIR').textContent = Number(data.balancedScenarioFOIR || 0).toFixed(1) + '%';
+            document.getElementById('riskyAmount').textContent = '₹' + fmt(data.riskyScenarioLoanAmount);
+            document.getElementById('riskyEMI').textContent = '₹' + fmt(data.riskyScenarioEMI);
+            document.getElementById('riskyFOIR').textContent = Number(data.riskyScenarioFOIR || 0).toFixed(1) + '%';
+            document.getElementById('resSystemRecommendation').textContent =
+                (data.systemRecommendation || '') + (data.recommendedLoanAmount
+                    ? ` Recommended amount: ₹${fmt(data.recommendedLoanAmount)}.` : '');
             card.scrollIntoView({ behavior: 'smooth' });
         }
 

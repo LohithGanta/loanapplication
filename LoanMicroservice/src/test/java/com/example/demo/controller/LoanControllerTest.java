@@ -106,6 +106,36 @@ class LoanControllerTest {
         verify(decisionAuditRepository, times(1)).save(any(LoanDecisionAudit.class));
     }
 
+    @Test
+    void notEligibleAssessmentExplainsNetIncomeAndSavingsRunway() {
+        LoanRequestDTO request = validRequest();
+        request.setMonthlyExpenses(5000);
+        request.setSavings(0);
+        request.setExistingEMI(0);
+
+        when(emiCalculatorService.calculateEMI(10000, 12, 12)).thenReturn(900.0);
+        when(emiCalculatorService.calculateTotalInterest(900.0, 12, 10000)).thenReturn(800.0);
+        when(eligibilityService.calculateFOIR(5000, 0, 900.0)).thenReturn(18.0);
+        when(eligibilityService.calculateNetIncome(5000, 5000, 0)).thenReturn(0.0);
+        when(eligibilityService.calculateEmergencyFundMonths(0, 5000)).thenReturn(0.0);
+        when(eligibilityService.calculateSavingsRatio(0, 5000)).thenReturn(0.0);
+        when(eligibilityService.checkEligibility(18.0, 0.0, true, 0.0, 0.0))
+                .thenReturn("REJECTED");
+        when(eligibilityService.getRiskLevel(18.0, 0.0, 0.0, 0.0))
+                .thenReturn("INELIGIBLE");
+        when(healthScoreService.calculateScore(0.0, 18.0, 0.0, true)).thenReturn(20);
+        when(healthScoreService.getScoreClassification(20)).thenReturn("POOR");
+        when(healthScoreService.getRecommendations(20, 0.0, 18.0, 0.0))
+                .thenReturn("Build savings");
+
+        var response = controller.checkLoanEligibility(request).getBody();
+
+        assertEquals(0.0, response.getRecommendedLoanAmount());
+        assertEquals("INELIGIBLE", response.getRiskLevel());
+        assertTrue(response.getSystemRecommendation().contains("Net monthly income"));
+        assertTrue(response.getSystemRecommendation().contains("savings runway"));
+    }
+
     private void stubAssessment() {
         when(emiCalculatorService.calculateEMI(10000, 12, 12)).thenReturn(900.0);
         when(emiCalculatorService.calculateTotalInterest(900.0, 12, 10000)).thenReturn(800.0);
@@ -113,8 +143,9 @@ class LoanControllerTest {
         when(eligibilityService.calculateNetIncome(5000, 2000, 0)).thenReturn(3000.0);
         when(eligibilityService.calculateEmergencyFundMonths(10000, 2000)).thenReturn(5.0);
         when(eligibilityService.calculateSavingsRatio(10000, 5000)).thenReturn(200.0);
-        when(eligibilityService.checkEligibility(18.0, 5.0, true, 200.0)).thenReturn("APPROVED");
-        when(eligibilityService.getRiskLevel(18.0)).thenReturn("SAFE");
+        when(eligibilityService.checkEligibility(18.0, 5.0, true, 200.0, 3000.0))
+                .thenReturn("APPROVED");
+        when(eligibilityService.getRiskLevel(18.0, 3000.0, 5.0, 0.0)).thenReturn("INELIGIBLE");
         when(healthScoreService.calculateScore(200.0, 18.0, 5.0, true)).thenReturn(90);
         when(healthScoreService.getScoreClassification(90)).thenReturn("EXCELLENT");
         when(healthScoreService.getRecommendations(90, 200.0, 18.0, 5.0)).thenReturn("Healthy profile");

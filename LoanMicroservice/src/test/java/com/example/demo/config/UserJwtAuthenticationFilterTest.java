@@ -47,6 +47,24 @@ class UserJwtAuthenticationFilterTest {
     }
 
     @Test
+    void authenticatesBorrowerTokenWithExplicitUserRole() throws Exception {
+        UserJwtAuthenticationFilter filter = new UserJwtAuthenticationFilter(SECRET);
+        MockHttpServletRequest request = requestWithToken(
+                token("borrower@example.com", Map.of("roles", List.of("ROLE_USER"))));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        AtomicBoolean continued = new AtomicBoolean();
+
+        filter.doFilter(request, response, (servletRequest, servletResponse) -> {
+            continued.set(true);
+            assertTrue(SecurityContextHolder.getContext().getAuthentication()
+                    .getAuthorities().stream()
+                    .anyMatch(authority -> authority.getAuthority().equals("ROLE_USER")));
+        });
+
+        assertTrue(continued.get());
+    }
+
+    @Test
     void rejectsAdminTokenForBorrowerRoute() throws Exception {
         UserJwtAuthenticationFilter filter = new UserJwtAuthenticationFilter(SECRET);
         MockHttpServletRequest request = requestWithToken(

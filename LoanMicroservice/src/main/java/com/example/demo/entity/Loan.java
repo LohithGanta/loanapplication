@@ -32,6 +32,25 @@ public class Loan {
     private Double totalRepayment;
     private Integer financialHealthScore;
     private String scoreClassification;
+    private Double monthlyIncome;
+    private Double monthlyExpenses;
+    private Double existingEMI;
+    private Double savings;
+    private Boolean stableJob;
+    private Double netIncome;
+    private Double emergencyFundMonths;
+    private Double savingsRatio;
+    private Double recommendedLoanAmount;
+    private String systemRecommendation;
+    private Double safeScenarioLoanAmount;
+    private Double safeScenarioEMI;
+    private Double safeScenarioFOIR;
+    private Double balancedScenarioLoanAmount;
+    private Double balancedScenarioEMI;
+    private Double balancedScenarioFOIR;
+    private Double riskyScenarioLoanAmount;
+    private Double riskyScenarioEMI;
+    private Double riskyScenarioFOIR;
 
     private LocalDateTime appliedAt;
     private String adminStatus = "PENDING_REVIEW";
@@ -82,6 +101,44 @@ public class Loan {
     public void setFinancialHealthScore(Integer financialHealthScore) { this.financialHealthScore = financialHealthScore; }
     public String getScoreClassification() { return scoreClassification; }
     public void setScoreClassification(String scoreClassification) { this.scoreClassification = scoreClassification; }
+    public Double getMonthlyIncome() { return monthlyIncome; }
+    public void setMonthlyIncome(Double monthlyIncome) { this.monthlyIncome = monthlyIncome; }
+    public Double getMonthlyExpenses() { return monthlyExpenses; }
+    public void setMonthlyExpenses(Double monthlyExpenses) { this.monthlyExpenses = monthlyExpenses; }
+    public Double getExistingEMI() { return existingEMI; }
+    public void setExistingEMI(Double existingEMI) { this.existingEMI = existingEMI; }
+    public Double getSavings() { return savings; }
+    public void setSavings(Double savings) { this.savings = savings; }
+    public Boolean getStableJob() { return stableJob; }
+    public void setStableJob(Boolean stableJob) { this.stableJob = stableJob; }
+    public Double getNetIncome() { return netIncome; }
+    public void setNetIncome(Double netIncome) { this.netIncome = netIncome; }
+    public Double getEmergencyFundMonths() { return emergencyFundMonths; }
+    public void setEmergencyFundMonths(Double emergencyFundMonths) { this.emergencyFundMonths = emergencyFundMonths; }
+    public Double getSavingsRatio() { return savingsRatio; }
+    public void setSavingsRatio(Double savingsRatio) { this.savingsRatio = savingsRatio; }
+    public Double getRecommendedLoanAmount() { return recommendedLoanAmount; }
+    public void setRecommendedLoanAmount(Double recommendedLoanAmount) { this.recommendedLoanAmount = recommendedLoanAmount; }
+    public String getSystemRecommendation() { return systemRecommendation; }
+    public void setSystemRecommendation(String systemRecommendation) { this.systemRecommendation = systemRecommendation; }
+    public Double getSafeScenarioLoanAmount() { return safeScenarioLoanAmount; }
+    public void setSafeScenarioLoanAmount(Double safeScenarioLoanAmount) { this.safeScenarioLoanAmount = safeScenarioLoanAmount; }
+    public Double getSafeScenarioEMI() { return safeScenarioEMI; }
+    public void setSafeScenarioEMI(Double safeScenarioEMI) { this.safeScenarioEMI = safeScenarioEMI; }
+    public Double getSafeScenarioFOIR() { return safeScenarioFOIR; }
+    public void setSafeScenarioFOIR(Double safeScenarioFOIR) { this.safeScenarioFOIR = safeScenarioFOIR; }
+    public Double getBalancedScenarioLoanAmount() { return balancedScenarioLoanAmount; }
+    public void setBalancedScenarioLoanAmount(Double balancedScenarioLoanAmount) { this.balancedScenarioLoanAmount = balancedScenarioLoanAmount; }
+    public Double getBalancedScenarioEMI() { return balancedScenarioEMI; }
+    public void setBalancedScenarioEMI(Double balancedScenarioEMI) { this.balancedScenarioEMI = balancedScenarioEMI; }
+    public Double getBalancedScenarioFOIR() { return balancedScenarioFOIR; }
+    public void setBalancedScenarioFOIR(Double balancedScenarioFOIR) { this.balancedScenarioFOIR = balancedScenarioFOIR; }
+    public Double getRiskyScenarioLoanAmount() { return riskyScenarioLoanAmount; }
+    public void setRiskyScenarioLoanAmount(Double riskyScenarioLoanAmount) { this.riskyScenarioLoanAmount = riskyScenarioLoanAmount; }
+    public Double getRiskyScenarioEMI() { return riskyScenarioEMI; }
+    public void setRiskyScenarioEMI(Double riskyScenarioEMI) { this.riskyScenarioEMI = riskyScenarioEMI; }
+    public Double getRiskyScenarioFOIR() { return riskyScenarioFOIR; }
+    public void setRiskyScenarioFOIR(Double riskyScenarioFOIR) { this.riskyScenarioFOIR = riskyScenarioFOIR; }
     public LocalDateTime getAppliedAt() { return appliedAt; }
     public void setAppliedAt(LocalDateTime appliedAt) { this.appliedAt = appliedAt; }
     public String getAdminStatus() { return adminStatus; }

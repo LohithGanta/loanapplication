@@ -21,6 +21,17 @@ public class LoanResponseDTO {
     private int financialHealthScore;
     private String scoreClassification;
     private String recommendations;
+    private double recommendedLoanAmount;
+    private String systemRecommendation;
+    private double safeScenarioLoanAmount;
+    private double safeScenarioEMI;
+    private double safeScenarioFOIR;
+    private double balancedScenarioLoanAmount;
+    private double balancedScenarioEMI;
+    private double balancedScenarioFOIR;
+    private double riskyScenarioLoanAmount;
+    private double riskyScenarioEMI;
+    private double riskyScenarioFOIR;
 
     public LoanResponseDTO() {}
 
@@ -60,4 +71,27 @@ public class LoanResponseDTO {
 
     public String getRecommendations() { return recommendations; }
     public void setRecommendations(String recommendations) { this.recommendations = recommendations; }
+
+    public double getRecommendedLoanAmount() { return recommendedLoanAmount; }
+    public void setRecommendedLoanAmount(double recommendedLoanAmount) { this.recommendedLoanAmount = recommendedLoanAmount; }
+    public String getSystemRecommendation() { return systemRecommendation; }
+    public void setSystemRecommendation(String systemRecommendation) { this.systemRecommendation = systemRecommendation; }
+    public double getSafeScenarioLoanAmount() { return safeScenarioLoanAmount; }
+    public void setSafeScenarioLoanAmount(double safeScenarioLoanAmount) { this.safeScenarioLoanAmount = safeScenarioLoanAmount; }
+    public double getSafeScenarioEMI() { return safeScenarioEMI; }
+    public void setSafeScenarioEMI(double safeScenarioEMI) { this.safeScenarioEMI = safeScenarioEMI; }
+    public double getSafeScenarioFOIR() { return safeScenarioFOIR; }
+    public void setSafeScenarioFOIR(double safeScenarioFOIR) { this.safeScenarioFOIR = safeScenarioFOIR; }
+    public double getBalancedScenarioLoanAmount() { return balancedScenarioLoanAmount; }
+    public void setBalancedScenarioLoanAmount(double balancedScenarioLoanAmount) { this.balancedScenarioLoanAmount = balancedScenarioLoanAmount; }
+    public double getBalancedScenarioEMI() { return balancedScenarioEMI; }
+    public void setBalancedScenarioEMI(double balancedScenarioEMI) { this.balancedScenarioEMI = balancedScenarioEMI; }
+    public double getBalancedScenarioFOIR() { return balancedScenarioFOIR; }
+    public void setBalancedScenarioFOIR(double balancedScenarioFOIR) { this.balancedScenarioFOIR = balancedScenarioFOIR; }
+    public double getRiskyScenarioLoanAmount() { return riskyScenarioLoanAmount; }
+    public void setRiskyScenarioLoanAmount(double riskyScenarioLoanAmount) { this.riskyScenarioLoanAmount = riskyScenarioLoanAmount; }
+    public double getRiskyScenarioEMI() { return riskyScenarioEMI; }
+    public void setRiskyScenarioEMI(double riskyScenarioEMI) { this.riskyScenarioEMI = riskyScenarioEMI; }
+    public double getRiskyScenarioFOIR() { return riskyScenarioFOIR; }
+    public void setRiskyScenarioFOIR(double riskyScenarioFOIR) { this.riskyScenarioFOIR = riskyScenarioFOIR; }
 }
